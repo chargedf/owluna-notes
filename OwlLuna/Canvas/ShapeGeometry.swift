@@ -387,10 +387,7 @@ private func * (a: CGPoint, k: CGFloat) -> CGPoint { CGPoint(x: a.x * k, y: a.y 
 private extension PKStrokePoint {
     /// The same touch of the nib at another place and time.
     func placed(at place: CGPoint, timeOffset: TimeInterval) -> PKStrokePoint {
-        if #available(iOS 26.0, *) {
-            return PKStrokePoint(location: place, timeOffset: timeOffset, size: size, opacity: opacity, force: force, azimuth: azimuth, altitude: altitude,
-                                 secondaryScale: secondaryScale, threshold: threshold)
-        }
+        // iOS 26 新增 threshold 参数；iOS 17/18 用 secondaryScale 版本。
         return PKStrokePoint(location: place, timeOffset: timeOffset, size: size, opacity: opacity, force: force, azimuth: azimuth, altitude: altitude,
                              secondaryScale: secondaryScale)
     }

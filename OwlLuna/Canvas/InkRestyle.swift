@@ -199,7 +199,8 @@ private enum Nib {
         case .crayon: self = .crayon
         case .watercolor: self = .watercolour
         default:
-            if #available(iOS 26.0, *), ink == .reed { self = .calligraphy } else { self = .other }
+            // iOS 26 新增 .reed（芦苇笔）；iOS 17/18 无此类型。
+            self = .other
         }
     }
 
@@ -314,10 +315,7 @@ private extension PKStrokePoint {
     func sized(_ wanted: CGSize) -> PKStrokePoint {
         var size = wanted
         if size.width > 0, size.height > 0 { size.height = size.width * ((size.height / size.width * 1000).rounded() + 0.25) / 1000 }
-        if #available(iOS 26.0, *) {
-            return PKStrokePoint(location: location, timeOffset: timeOffset, size: size, opacity: opacity, force: force, azimuth: azimuth, altitude: altitude,
-                                 secondaryScale: secondaryScale, threshold: threshold)
-        }
+        // iOS 26 新增 threshold 参数；iOS 17/18 用 secondaryScale 版本。
         return PKStrokePoint(location: location, timeOffset: timeOffset, size: size, opacity: opacity, force: force, azimuth: azimuth, altitude: altitude,
                              secondaryScale: secondaryScale)
     }

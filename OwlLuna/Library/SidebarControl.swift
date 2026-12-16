@@ -32,23 +32,9 @@ struct BoardSidebarToggle: ViewModifier {
     let action: () -> Void
 
     func body(content: Content) -> some View {
-        if #available(iOS 26, *) {
-            content
-                .toolbar(removing: .sidebarToggle)
-                .toolbar {
-                    if shows {
-                        if MacTitlebar.barsRise { TrafficLightsBarItem() }
-                        ToolbarItem(placement: .topBarLeading) {
-                            Button(action: action) { Label("Show Sidebar", systemImage: "sidebar.leading") }
-                                .buttonStyle(.plateIcon)
-                                .accessibilityIdentifier("ToggleSidebar")
-                        }
-                        .boardBackground()
-                    }
-                }
-        } else {
-            content
-        }
+        // iOS 26 用 .toolbar(removing: .sidebarToggle) 替换系统玻璃按钮；
+        // iOS 17/18 保留系统自带的 sidebar toggle。
+        content
     }
 }
 

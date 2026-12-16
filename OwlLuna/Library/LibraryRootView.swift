@@ -270,10 +270,7 @@ struct LibraryRootView: View {
                     Group {
                         Button("Quick Note", action: quickNote).keyboardShortcut("n", modifiers: [.command, .shift])
                         Button("Today's Page", action: openToday).keyboardShortcut("t", modifiers: .command)
-                        if #available(iOS 26, *), sizeClass == .regular, !inStrip {
-                            Button(sidebarBeside ? "Hide Sidebar" : "Show Sidebar") { sidebar.toggle() }
-                                .keyboardShortcut("s", modifiers: [.command, .control])
-                        }
+                        // iOS 26 手动侧边栏快捷键在 iOS 17/18 由系统 sidebar toggle 处理。
                     }
                     .hidden()
                     .accessibilityHidden(true)
@@ -320,9 +317,7 @@ struct LibraryRootView: View {
     private var shownID: UUID? { open == nil ? nil : window.selected ?? open?.id }
 
     /// Before iPadOS 26 the system's own button does this.
-    private var hidesSidebar: Bool {
-        if #available(iOS 26, *) { sizeClass == .regular } else { false }
-    }
+    private var hidesSidebar: Bool { false }
 
     /// The sidebar stands beside the shelves only when they are narrower than the window.
     private var sidebarBeside: Bool { rootWidth - detailWidth > 1 }

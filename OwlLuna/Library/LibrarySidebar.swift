@@ -114,8 +114,7 @@ struct LibrarySidebar: View {
         .background(Color.surface)
         .tint(Color.sidebarTint)
         .navigationTitle("OwlLuna")
-        // With a board button of its own, the system's is taken out here as well as over the shelves: iPadOS 27 keeps it otherwise.
-        .toolbar(removing: hideSidebar == nil ? nil : .sidebarToggle)
+        // iOS 26 的 .toolbar(removing: .sidebarToggle) 在 iOS 17/18 不存在；系统自带 sidebar toggle。
         .modifier(SidebarHeader {
             if let hideSidebar {
                 Button(action: hideSidebar) { Label("Hide Sidebar", systemImage: "sidebar.leading") }
@@ -398,36 +397,13 @@ private struct SidebarHeader<Buttons: View>: ViewModifier {
     @ViewBuilder var buttons: Buttons
 
     func body(content: Content) -> some View {
-        if #available(iOS 26, *) {
-            content
-                .toolbar(.hidden, for: .navigationBar)
-                .safeAreaInset(edge: .top, spacing: 0) {
-                    HStack(spacing: Space.x2) {
-                        // On a Mac the traffic lights are here.
-                        if !Device.isMac {
-                            Text("OwlLuna")
-                                .font(.headline)
-                                .foregroundStyle(Color.ink)
-                                .lineLimit(1)
-                                .accessibilityAddTraits(.isHeader)
-                        }
-                        Spacer(minLength: Space.x2)
-                        buttons.buttonStyle(.plateIcon)
-                    }
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                    .padding(.leading, Space.x5)
-                    .padding(.trailing, Space.x3)
-                    .padding(.top, MacTitlebar.headerTopPadding)
-                    .padding(.bottom, Space.x2)
-                    .background(Color.surface)
-                }
-        } else {
-            content
-                .barGround(.surface)
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) { buttons.buttonStyle(.plateIcon) }
-                }
-        }
+        // iOS 26 的自定义标题行依赖 .toolbar(.hidden) + safeAreaInset 的玻璃布局；
+        // iOS 17/18 走标准导航栏，标题由 navigationTitle 提供。
+        content
+            .barGround(.surface)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { buttons.buttonStyle(.plateIcon) }
+            }
     }
 }
 

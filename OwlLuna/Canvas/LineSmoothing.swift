@@ -543,11 +543,8 @@ private extension PKStrokePoint {
     private func made(_ place: CGPoint, _ time: TimeInterval) -> PKStrokePoint {
         var size = size
         if size.width > 0, size.height > 0 { size.height = size.width * ((size.height / size.width * 1000).rounded() + 0.25) / 1000 }
-        if #available(iOS 26.0, *) {
-            return PKStrokePoint(location: place, timeOffset: time, size: size, opacity: opacity, force: force, azimuth: azimuth, altitude: altitude,
-                                 secondaryScale: secondaryScale, threshold: threshold)
-        }
-        // iOS 16 降级：基础初始化器不含 secondaryScale（iOS 17+ 才有）。
-        return PKStrokePoint(location: place, timeOffset: time, size: size, opacity: opacity, force: force, azimuth: azimuth, altitude: altitude)
+        // iOS 26 新增 threshold 参数；iOS 17/18 用 secondaryScale 版本。
+        return PKStrokePoint(location: place, timeOffset: time, size: size, opacity: opacity, force: force, azimuth: azimuth, altitude: altitude,
+                             secondaryScale: secondaryScale)
     }
 }

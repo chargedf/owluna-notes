@@ -221,7 +221,7 @@ enum InkSVG {
     }
 
     private static func isCalligraphy(_ ink: PKInk.InkType) -> Bool {
-        if #available(iOS 26.0, *) { return ink == .reed }
+        // iOS 26 新增 .reed（芦苇笔）；iOS 17/18 无此类型。
         return false
     }
 

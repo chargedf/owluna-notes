@@ -226,7 +226,8 @@ extension ToolbarContent {
     /// Takes away the system's glass so the item can wear its own plate.
     @ToolbarContentBuilder
     func boardBackground() -> some ToolbarContent {
-        if #available(iOS 26, *) { sharedBackgroundVisibility(.hidden) } else { self }
+        // iOS 26 用 sharedBackgroundVisibility(.hidden) 去掉系统玻璃底色；iOS 17/18 无需处理。
+        self
     }
 }
 
@@ -246,14 +247,8 @@ extension View {
     /// Keeps a bar the colour of its ground when content scrolls under it, in place of the system's material band.
     @ViewBuilder
     func barGround(_ ground: Color) -> some View {
-        if #available(iOS 26, *) {
-            toolbarBackground(ground, for: .navigationBar, .bottomBar)
-                .toolbarBackgroundVisibility(.visible, for: .navigationBar, .bottomBar)
-                .scrollEdgeEffectHidden(true, for: .top)
-                .scrollEdgeEffectStyle(.hard, for: .bottom)
-        } else {
-            toolbarBackground(ground, for: .navigationBar, .bottomBar)
-        }
+        // iOS 26 的 toolbarBackgroundVisibility / scrollEdgeEffect 在 iOS 17/18 不存在。
+        toolbarBackground(ground, for: .navigationBar, .bottomBar)
     }
 
     /// Paper under a strip the page scrolls beneath. It takes the taps that miss, so none goes to the nearest button or to what lies underneath.

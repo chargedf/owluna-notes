@@ -117,8 +117,8 @@ struct ToolPreset: Codable, Hashable, Identifiable, Sendable {
 
     /// The kinds of ink a pen can be given, in the order they are offered.
     static var kinds: [PKInkingTool.InkType] {
-        var kinds: [PKInkingTool.InkType] = [.pen, .monoline, .fountainPen, .pencil, .marker, .crayon, .watercolor]
-        if #available(iOS 26, *) { kinds.insert(.reed, at: 3) }
+        // iOS 26 新增 .reed（芦苇笔），iOS 17/18 不可用。
+        let kinds: [PKInkingTool.InkType] = [.pen, .monoline, .fountainPen, .pencil, .marker, .crayon, .watercolor]
         return kinds
     }
 
