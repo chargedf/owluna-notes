@@ -418,8 +418,19 @@ fileprivate struct EditorContent: View {
         }
     }
 
-    /// The editor's sheets, alerts and observers, kept apart from the layout so each stays quick to type-check.
+    /// The editor's sheets, alerts and observers, split into short stages so the Swift 6 type checker
+    /// solves each in reasonable time. Order of application is unchanged from a single long chain.
     private func sheets<Content: View>(_ content: Content) -> some View {
+        sheetObservers(
+            sheetNotices(
+                sheetPickers(
+                    sheetPresentations(content)
+                )
+            )
+        )
+    }
+
+    private func sheetPresentations<Content: View>(_ content: Content) -> some View {
         content
         .sheet(item: $editingNotes) { target in PresenterNotesSheet(document: document, pageID: target.id).presentationCornerRadius(Radius.sheet).appModels() }
         .sheet(item: $readingInk) { target in
@@ -465,6 +476,10 @@ fileprivate struct EditorContent: View {
                 .appModels()
                 .presentationDetents([.large])
         }
+    }
+
+    private func sheetPickers<Content: View>(_ content: Content) -> some View {
+        content
         .fileImporter(isPresented: $importingPDF, allowedContentTypes: [.pdf]) { result in
             insertPDF(result, at: session.currentPage + 1)
         }
@@ -515,6 +530,10 @@ fileprivate struct EditorContent: View {
             .presentationCornerRadius(Radius.sheet)
             .appModels()
         }
+    }
+
+    private func sheetNotices<Content: View>(_ content: Content) -> some View {
+        content
         .notice("Rename Link", isPresented: $renamingLink, message: Text("Leave it empty to name the link after what it opens.")) {
             TextField("Name", text: $linkLabel)
         } actions: {
@@ -550,6 +569,10 @@ fileprivate struct EditorContent: View {
                 message: Text(errorMessage ?? session.recorder.errorMessage ?? flashcards.lastError ?? "")) {
             Button("OK", role: .cancel) {}
         }
+    }
+
+    private func sheetObservers<Content: View>(_ content: Content) -> some View {
+        content
         .onChange(of: isPresentingModal) { presenting in session.canvas?.setModalShowing(presenting) }
         .onChange(of: session.recorder.isRecording) { recording in
             announce(recording ? String(localized: "Recording started") : String(localized: "Recording saved"))

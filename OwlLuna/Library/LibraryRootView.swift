@@ -146,7 +146,20 @@ struct LibraryRootView: View {
         }
     }
 
+    /// Split into short modifier stages so the Swift 6 type checker solves each in reasonable time.
     var body: some View {
+        libraryObservers(
+            libraryShortcutsAndReaders(
+                librarySheets(
+                    libraryCover(
+                        libraryStack
+                    )
+                )
+            )
+        )
+    }
+
+    private var libraryStack: some View {
         ZStack {
             Group {
                 if libraryWaits { Color.clear } else { AnyView(library) }
@@ -174,103 +187,119 @@ struct LibraryRootView: View {
                     .zIndex(1)
             }
         }
-        .animation(.easeInOut(duration: 0.18), value: open)
-        .incomingPDFs(incoming, active: !usesZoom || open == nil, leading: sidebarWidth, clearsSearch: open == nil,
-                      edge: open == nil ? .bottom : .top)
-        .editorCover($open, enabled: usesZoom, window: window) { item in
-            EditorPanes(primary: item, sceneID: sceneID) { open = nil }
-                .environment(\.editorWindow, window).environment(\.editorWindowOpt, window)
-                .appModels(app)
-                .risesIntoTitlebar()
-                .environment(\.verticalBar, verticalBar)
-                .navigationTransition(.zoom(sourceID: item.zoomSource, in: zoom))
-                // A sideways finger drag on the page would otherwise pull the editor shut without its save-and-close.
-                .interactiveDismissDisabled()
-                .incomingPDFs(incoming, active: true, edge: .top)
-        }
-        .sheet(isPresented: $creating) {
-            NewNotebookView(folder: folder) { id in
-                openNotebook(id)
+    }
+
+    private func libraryCover<C: View>(_ content: C) -> some View {
+        content
+            .animation(.easeInOut(duration: 0.18), value: open)
+            .incomingPDFs(incoming, active: !usesZoom || open == nil, leading: sidebarWidth, clearsSearch: open == nil,
+                          edge: open == nil ? .bottom : .top)
+            .editorCover($open, enabled: usesZoom, window: window) { item in
+                EditorPanes(primary: item, sceneID: sceneID) { open = nil }
+                    .environment(\.editorWindow, window).environment(\.editorWindowOpt, window)
+                    .appModels(app)
+                    .risesIntoTitlebar()
+                    .environment(\.verticalBar, verticalBar)
+                    .navigationTransition(.zoom(sourceID: item.zoomSource, in: zoom))
+                    // A sideways finger drag on the page would otherwise pull the editor shut without its save-and-close.
+                    .interactiveDismissDisabled()
+                    .incomingPDFs(incoming, active: true, edge: .top)
             }
-            .presentationCornerRadius(Radius.sheet)
-            .appModels()
-            .presentationDetents([.large])
-        }
-        .sheet(isPresented: $showingSettings) {
-            OwlLunaSettingsView()
+    }
+
+    private func librarySheets<C: View>(_ content: C) -> some View {
+        content
+            .sheet(isPresented: $creating) {
+                NewNotebookView(folder: folder) { id in
+                    openNotebook(id)
+                }
                 .presentationCornerRadius(Radius.sheet)
                 .appModels()
-        }
-        .background {
-            // On a view of its own: two file choosers on one view don't both open.
-            Color.clear.fileImporter(isPresented: $shelfRequests.importNotebooks, allowedContentTypes: NotebookFile.importContentTypes,
-                                     allowsMultipleSelection: true) { result in
-                if case .success(let files) = result { incoming.bringIn(files, shelf: folder?.id, store: store) }
+                .presentationDetents([.large])
             }
-        }
-        .notice("The note couldn't be created", message: $quickNoteError)
-        .onChange(of: app.sync.question) { question in syncQuestion = question }
-        .notice(Text(SyncQuestion.title(syncQuestion ?? .firstSync)),
-                // Taken down because something came in front of the library, the question still stands for when it is back.
-                isPresented: Binding(get: { syncQuestion != nil && libraryInFront }, set: { if !$0, libraryInFront { syncQuestion = nil } }),
-                message: Text(SyncQuestion.message(syncQuestion ?? .firstSync))) {
-            Button(SyncQuestion.refuse(syncQuestion ?? .firstSync), role: .cancel) { Task { await app.sync.answer(false) } }
-                .accessibilityIdentifier("sync.question.refuse")
-            Button(SyncQuestion.allow(syncQuestion ?? .firstSync)) { Task { await app.sync.answer(true) } }
-                .accessibilityIdentifier("sync.question.allow")
-        }
-        .background(SceneReader {
-            sceneID = $0
-            window.scene = $0
-        })
-        .background(VerticalBarReader { verticalBar = $0 })
-        .background(TopBandReader { topBand = $0 })
-        .keyboardShortcut(for: { creating = true }, enabled: libraryInFront)
-        .background {
-            if libraryInFront {
-                Group {
-                    Button("Quick Note", action: quickNote).keyboardShortcut("n", modifiers: [.command, .shift])
-                    Button("Today's Page", action: openToday).keyboardShortcut("t", modifiers: .command)
-                    if #available(iOS 26, *), sizeClass == .regular, !inStrip {
-                        Button(sidebarBeside ? "Hide Sidebar" : "Show Sidebar") { sidebar.toggle() }
-                            .keyboardShortcut("s", modifiers: [.command, .control])
-                    }
+            .sheet(isPresented: $showingSettings) {
+                OwlLunaSettingsView()
+                    .presentationCornerRadius(Radius.sheet)
+                    .appModels()
+            }
+            .background {
+                // On a view of its own: two file choosers on one view don't both open.
+                Color.clear.fileImporter(isPresented: $shelfRequests.importNotebooks, allowedContentTypes: NotebookFile.importContentTypes,
+                                         allowsMultipleSelection: true) { result in
+                    if case .success(let files) = result { incoming.bringIn(files, shelf: folder?.id, store: store) }
                 }
-                .hidden()
-                .accessibilityHidden(true)
             }
-        }
-        .onChange(of: open) {
-            if $1 == nil {
-                window.beside = nil
-                window.active = nil
-                libraryWaits = false
+            .notice("The note couldn't be created", message: $quickNoteError)
+            .onChange(of: app.sync.question) { question in syncQuestion = question }
+            .notice(Text(SyncQuestion.title(syncQuestion ?? .firstSync)),
+                    // Taken down because something came in front of the library, the question still stands for when it is back.
+                    isPresented: Binding(get: { syncQuestion != nil && libraryInFront }, set: { if !$0, libraryInFront { syncQuestion = nil } }),
+                    message: Text(SyncQuestion.message(syncQuestion ?? .firstSync))) {
+                Button(SyncQuestion.refuse(syncQuestion ?? .firstSync), role: .cancel) { Task { await app.sync.answer(false) } }
+                    .accessibilityIdentifier("sync.question.refuse")
+                Button(SyncQuestion.allow(syncQuestion ?? .firstSync)) { Task { await app.sync.answer(true) } }
+                    .accessibilityIdentifier("sync.question.allow")
             }
-            rememberWindow()
-        }
-        .onChange(of: window.isLeaving) { new in if new { libraryWaits = false } }
-        .onChange(of: shelfRequests.incomingPDFs.isEmpty) { new in if !new { libraryWaits = false } }
-        .onChange(of: window.selected) { _ in  rememberWindow() }
-        .onChange(of: window.tabs.map(\.id)) { _ in  rememberWindow() }
-        .onChange(of: window.beside?.id) {
-            restoredBeside = open == nil ? "" : $1?.uuidString ?? ""
-            rememberWindow()
-        }
-        .onChange(of: sceneID) {
-            if let sceneID, !WindowMemory.reopens(in: sceneID, fallback: restoredNotebook) { libraryWaits = false }
-            Task { await restoreOpenNotebook() }
-        }
-        .onAppear {
-            window.openNotebook = { id, page in Task { await perform(.open(id, page: page)) } }
-            incoming.toShelf = { shelfRequests.incomingPDFs += $0 }
-            incoming.open = { id, page in window.openNotebook?(id, page) }
-            incoming.isOnShow = { id in shownID == id || window.beside?.id == id }
-        }
-        .task { await shareLaunchPDFs() }
-        .task(id: app.phase) { await openWhatWaits() }
-        .onChange(of: app.pendingAction) { _ in  takePendingAction() }
-        .onChange(of: curtain?.isUp) { Task { await openWhatWaits() } }
-        .onOpenURL(perform: follow)
+    }
+
+    private func libraryShortcutsAndReaders<C: View>(_ content: C) -> some View {
+        content
+            .background(SceneReader {
+                sceneID = $0
+                window.scene = $0
+            })
+            .background(VerticalBarReader { verticalBar = $0 })
+            .background(TopBandReader { topBand = $0 })
+            .keyboardShortcut(for: { creating = true }, enabled: libraryInFront)
+            .background {
+                if libraryInFront {
+                    Group {
+                        Button("Quick Note", action: quickNote).keyboardShortcut("n", modifiers: [.command, .shift])
+                        Button("Today's Page", action: openToday).keyboardShortcut("t", modifiers: .command)
+                        if #available(iOS 26, *), sizeClass == .regular, !inStrip {
+                            Button(sidebarBeside ? "Hide Sidebar" : "Show Sidebar") { sidebar.toggle() }
+                                .keyboardShortcut("s", modifiers: [.command, .control])
+                        }
+                    }
+                    .hidden()
+                    .accessibilityHidden(true)
+                }
+            }
+    }
+
+    private func libraryObservers<C: View>(_ content: C) -> some View {
+        content
+            .onChange(of: open) {
+                if $1 == nil {
+                    window.beside = nil
+                    window.active = nil
+                    libraryWaits = false
+                }
+                rememberWindow()
+            }
+            .onChange(of: window.isLeaving) { new in if new { libraryWaits = false } }
+            .onChange(of: shelfRequests.incomingPDFs.isEmpty) { new in if !new { libraryWaits = false } }
+            .onChange(of: window.selected) { _ in  rememberWindow() }
+            .onChange(of: window.tabs.map(\.id)) { _ in  rememberWindow() }
+            .onChange(of: window.beside?.id) {
+                restoredBeside = open == nil ? "" : $1?.uuidString ?? ""
+                rememberWindow()
+            }
+            .onChange(of: sceneID) {
+                if let sceneID, !WindowMemory.reopens(in: sceneID, fallback: restoredNotebook) { libraryWaits = false }
+                Task { await restoreOpenNotebook() }
+            }
+            .onAppear {
+                window.openNotebook = { id, page in Task { await perform(.open(id, page: page)) } }
+                incoming.toShelf = { shelfRequests.incomingPDFs += $0 }
+                incoming.open = { id, page in window.openNotebook?(id, page) }
+                incoming.isOnShow = { id in shownID == id || window.beside?.id == id }
+            }
+            .task { await shareLaunchPDFs() }
+            .task(id: app.phase) { await openWhatWaits() }
+            .onChange(of: app.pendingAction) { _ in  takePendingAction() }
+            .onChange(of: curtain?.isUp) { Task { await openWhatWaits() } }
+            .onOpenURL(perform: follow)
     }
 
     /// The notebook on show in the editor's first pane: the tab on show, when there are tabs.

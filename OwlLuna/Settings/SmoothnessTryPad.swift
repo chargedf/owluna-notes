@@ -372,10 +372,7 @@ private enum SlipSample {
             let reach = roundings[(i - 1) % roundings.count]
             let a = toward(corner, from, reach), b = toward(corner, v[i + 1], reach)
             points += line(from, a)
-            points += (1...6).map { (k: Int) -> CGPoint in
-                let t = CGFloat(k) / 6, s = 1 - t
-                return CGPoint(x: s * s * a.x + 2 * s * t * corner.x + t * t * b.x, y: s * s * a.y + 2 * s * t * corner.y + t * t * b.y)
-            }
+            points += cornerArc(a: a, corner: corner, b: b)
             from = b
         }
         return points
@@ -384,6 +381,15 @@ private enum SlipSample {
     private static func toward(_ p: CGPoint, _ q: CGPoint, _ distance: CGFloat) -> CGPoint {
         let length = max(hypot(q.x - p.x, q.y - p.y), 0.001)
         return CGPoint(x: p.x + (q.x - p.x) * distance / length, y: p.y + (q.y - p.y) * distance / length)
+    }
+
+    /// Six points along the quadratic from `a` through `corner` to `b`.
+    private static func cornerArc(a: CGPoint, corner: CGPoint, b: CGPoint) -> [CGPoint] {
+        (1...6).map { k in
+            let t = CGFloat(k) / 6, s = 1 - t
+            return CGPoint(x: s * s * a.x + 2 * s * t * corner.x + t * t * b.x,
+                           y: s * s * a.y + 2 * s * t * corner.y + t * t * b.y)
+        }
     }
 
     /// Points after `a` up to `b`, no more than `spacing` apart.

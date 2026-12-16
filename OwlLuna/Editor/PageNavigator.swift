@@ -43,18 +43,35 @@ struct PageNavigator: View {
     /// The foot bar's actions keep their words where all four fit, and show their symbols where they don't.
     private var footWordsFit: Bool { barRoom >= footWidth + 64 }
 
+    /// Split into short modifier stages so the Swift 6 type checker solves each in reasonable time.
     var body: some View {
         NavigationStack {
-            Group {
-                switch tab {
-                case .pages:
-                    PageGrid(session: session, selection: $selection, landings: landings, open: open, delete: { pendingDelete = $0 },
-                             tag: { tagging = .page($0) })
-                        .safeAreaInset(edge: .top, spacing: 0) { if !goToFitsBar, !selecting { goToRow } }
-                case .bookmarks: NotebookBookmarks(session: session, open: open)
-                case .contents: NotebookContents(session: session, folds: $folds, open: open)
-                }
+            navigatorSheets(
+                navigatorBars(
+                    navigatorObservers(
+                        navigatorBackgrounds(navigatorPages)
+                    )
+                )
+            )
+        }
+        .interactiveDismissDisabled(selection?.isEmpty == false)
+    }
+
+    private var navigatorPages: some View {
+        Group {
+            switch tab {
+            case .pages:
+                PageGrid(session: session, selection: $selection, landings: landings, open: open, delete: { pendingDelete = $0 },
+                         tag: { tagging = .page($0) })
+                    .safeAreaInset(edge: .top, spacing: 0) { if !goToFitsBar, !selecting { goToRow } }
+            case .bookmarks: NotebookBookmarks(session: session, open: open)
+            case .contents: NotebookContents(session: session, folds: $folds, open: open)
             }
+        }
+    }
+
+    private func navigatorBackgrounds<C: View>(_ content: C) -> some View {
+        content
             .safeAreaInset(edge: .top, spacing: 0) { if !tabsFitBar, !selecting { tabsRow } }
             .background(Color.desk)
             .background {
@@ -72,6 +89,10 @@ struct PageNavigator: View {
                                       released: { session.canvas?.reclaimKeys() })
                 }
             }
+    }
+
+    private func navigatorObservers<C: View>(_ content: C) -> some View {
+        content
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barRoom = $0 }
             .task(id: document.pages.count) { await session.readContents() }
             .onChange(of: session.contents) { entries in
@@ -83,6 +104,10 @@ struct PageNavigator: View {
             .onChange(of: tab) { _ in selection = nil }
             .onChange(of: pageIDs) { ids in selection?.keep(only: ids) }
             .onChange(of: selecting) { on in if on, document.isReadOnly { selection = nil } }
+    }
+
+    private func navigatorBars<C: View>(_ content: C) -> some View {
+        content
             .navigationTitle(Text(document.pageCountText))
             .navigationBarTitleDisplayMode(.inline)
             .barGround(Color.desk)
@@ -104,6 +129,10 @@ struct PageNavigator: View {
                                          delete: { confirmingDelete = true })
                 }
             }
+    }
+
+    private func navigatorSheets<C: View>(_ content: C) -> some View {
+        content
             .notice("Delete this page?", isPresented: Binding(isPresent: $pendingDelete),
                     message: Text("You can undo this.")) {
                 Button("Cancel", role: .cancel) {}
@@ -122,8 +151,6 @@ struct PageNavigator: View {
                     .presentationDetents([.medium, .large])
                     .presentationBackground(Color.surface)
             }
-        }
-        .interactiveDismissDisabled(selection?.isEmpty == false)
     }
 
     @ToolbarContentBuilder
