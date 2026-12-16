@@ -323,7 +323,6 @@ private struct NewPenButtonStyle: ButtonStyle {
     private struct Icon: View {
         let configuration: Configuration
         let turned: Bool
-        @Environment(\.accessibilityShowBorders) private var showBorders: Bool
 
         /// An empty label waiting for a pen, so it isn't taken for the bar's Add.
         var body: some View {
@@ -332,7 +331,7 @@ private struct NewPenButtonStyle: ButtonStyle {
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Color.ink)
                 .frame(width: ToolSwatch.side, height: ToolSwatch.side)
-                .background { if configuration.isPressed || showBorders { ToolSwatch.shape.fill(Color.well) } }
+                .background { if configuration.isPressed { ToolSwatch.shape.fill(Color.well) } }
                 .overlay {
                     ToolSwatch.shape.strokeBorder(Color.ink.opacity(0.45), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
                 }

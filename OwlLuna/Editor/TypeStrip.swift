@@ -341,7 +341,6 @@ private struct WordStyle: ButtonStyle {
     private struct Word: View {
         let configuration: Configuration
         let ruled: Bool
-        @Environment(\.accessibilityShowBorders) private var showBorders: Bool
 
         var body: some View {
             let shape = RoundedRectangle.plate
@@ -354,7 +353,7 @@ private struct WordStyle: ButtonStyle {
                 .background {
                     if ruled {
                         Color.clear.plate(in: shape, pressed: configuration.isPressed)
-                    } else if configuration.isPressed || showBorders {
+                    } else if configuration.isPressed {
                         RoundedRectangle.thumb.fill(Color.well).padding(3)
                     }
                 }

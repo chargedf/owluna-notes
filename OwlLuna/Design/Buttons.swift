@@ -145,7 +145,6 @@ struct BarIconButtonStyle: ButtonStyle {
         let configuration: Configuration
         let spread: Bool
         @Environment(\.isEnabled) private var isEnabled
-        @Environment(\.accessibilityShowBorders) private var showBorders: Bool
 
         var body: some View {
             configuration.label
@@ -156,7 +155,7 @@ struct BarIconButtonStyle: ButtonStyle {
                 .padding(.horizontal, 10)
                 .frame(minWidth: 44, maxWidth: spread ? .infinity : nil, minHeight: 44)
                 .background {
-                    if (configuration.isPressed && isEnabled) || showBorders {
+                    if configuration.isPressed && isEnabled {
                         RoundedRectangle.thumb.fill(Color.well)
                             .padding(.horizontal, 3)
                             .padding(.vertical, BarMetrics.inset + 3)

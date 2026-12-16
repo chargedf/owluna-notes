@@ -112,7 +112,6 @@ struct TrayIconStyle: ButtonStyle {
         let width: CGFloat
         let mustard: Bool
         @Environment(\.isEnabled) private var isEnabled
-        @Environment(\.accessibilityShowBorders) private var showBorders: Bool
 
         var body: some View {
             configuration.label
@@ -125,7 +124,7 @@ struct TrayIconStyle: ButtonStyle {
                 .background {
                     if mustard {
                         ToolSwatch.shape.fill(Color.mustard).overlay { if configuration.isPressed { ToolSwatch.shape.fill(Color.black.opacity(0.12)) } }
-                    } else if isOn || (configuration.isPressed && isEnabled) || showBorders {
+                    } else if isOn || (configuration.isPressed && isEnabled) {
                         ToolSwatch.shape.fill(Color.well)
                     }
                 }

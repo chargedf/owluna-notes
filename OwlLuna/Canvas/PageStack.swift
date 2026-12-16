@@ -1425,7 +1425,7 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
     private func registerSelection(inside outline: [CGPoint], from mode: EditorMode) {
         nonisolated(unsafe) let undo = document.undoManager
         nonisolated(unsafe) let doc = document
-        nonisolated(unsafe) let weakSelf = self
+        weak var weakSelf = self
         undo.registerUndo(withTarget: doc) { target in
             MainActor.assumeIsolated {
                 guard let self = weakSelf else { return }
