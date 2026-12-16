@@ -40,9 +40,10 @@ struct InkDish: View {
 
     /// The middles of `count` wells set evenly round the rim, the first at the top, measured from the dish's middle.
     static func wells(_ count: Int) -> [CGPoint] {
-        (0..<max(count, 0)).map { index in
-            let angle = -Double.pi / 2 + 2 * Double.pi * Double(index) / Double(count)
-            return CGPoint(x: ring * cos(angle), y: ring * sin(angle))
+        let n = max(count, 0)
+        return (0..<n).map { (index: Int) -> CGPoint in
+            let angle: Double = -Double.pi / 2 + 2 * Double.pi * Double(index) / Double(n)
+            return CGPoint(x: ring * CGFloat(cos(angle)), y: ring * CGFloat(sin(angle)))
         }
     }
 

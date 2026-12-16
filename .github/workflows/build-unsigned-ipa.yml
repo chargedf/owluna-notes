@@ -57,6 +57,7 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             CODE_SIGN_ENTITLEMENTS=Config/OwlLuna.entitlements \
             DEVELOPMENT_TEAM="" \
+            OTHER_SWIFT_FLAGS="-disable-typechecker-timeouts" \
             > "$RUNNER_TEMP/archive.log" 2>&1 || \
             { echo "===== archive.log tail ====="; tail -n 300 "$RUNNER_TEMP/archive.log"; exit 1; }
           echo "===== archive.log tail (success) ====="

@@ -55,6 +55,8 @@ enum LibraryIndexSchemaV6 {
 
     /// Everything recognised, typed or read from PDFs in one notebook. Deliberately not a relationship of the record.
     final class NotebookSearchText: PersistentModel {
+        // PersistentModel 要求 Identifiable 且 ID==UUID；本类型以 notebookID 标识，补一个 id 别名。
+        var id: UUID { notebookID }
         var notebookID: UUID = UUID()
         var text: String = ""
 

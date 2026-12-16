@@ -372,7 +372,7 @@ private enum SlipSample {
             let reach = roundings[(i - 1) % roundings.count]
             let a = toward(corner, from, reach), b = toward(corner, v[i + 1], reach)
             points += line(from, a)
-            points += (1...6).map { k in
+            points += (1...6).map { (k: Int) -> CGPoint in
                 let t = CGFloat(k) / 6, s = 1 - t
                 return CGPoint(x: s * s * a.x + 2 * s * t * corner.x + t * t * b.x, y: s * s * a.y + 2 * s * t * corner.y + t * t * b.y)
             }
