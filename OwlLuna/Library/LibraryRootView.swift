@@ -12,6 +12,20 @@ struct OpenNotebook: Identifiable, Hashable {
     }
 }
 
+/// Applies the iOS 18 zoom transition when available; a no-op on iOS 17.
+private struct ZoomTransition: ViewModifier {
+    let sourceID: String
+    let namespace: Namespace.ID
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content.navigationTransition(.zoom(sourceID: sourceID, in: namespace))
+        } else {
+            content
+        }
+    }
+}
+
 struct LibraryRootView: View {
     @Environment(\.libraryStore) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -200,7 +214,7 @@ struct LibraryRootView: View {
                     .appModels(app)
                     .risesIntoTitlebar()
                     .environment(\.verticalBar, verticalBar)
-                    .navigationTransition(.zoom(sourceID: item.zoomSource, in: zoom))
+                    .modifier(ZoomTransition(sourceID: item.zoomSource, namespace: zoom))
                     // A sideways finger drag on the page would otherwise pull the editor shut without its save-and-close.
                     .interactiveDismissDisabled()
                     .incomingPDFs(incoming, active: true, edge: .top)

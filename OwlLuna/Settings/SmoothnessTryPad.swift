@@ -385,11 +385,19 @@ private enum SlipSample {
 
     /// Six points along the quadratic from `a` through `corner` to `b`.
     private static func cornerArc(a: CGPoint, corner: CGPoint, b: CGPoint) -> [CGPoint] {
-        (1...6).map { k in
-            let t = CGFloat(k) / 6, s = 1 - t
-            return CGPoint(x: s * s * a.x + 2 * s * t * corner.x + t * t * b.x,
-                           y: s * s * a.y + 2 * s * t * corner.y + t * t * b.y)
+        var points: [CGPoint] = []
+        points.reserveCapacity(6)
+        for k in 1...6 {
+            let t = CGFloat(k) / 6
+            let s: CGFloat = 1 - t
+            let wa: CGFloat = s * s
+            let wc: CGFloat = 2 * s * t
+            let wb: CGFloat = t * t
+            let x: CGFloat = wa * a.x + wc * corner.x + wb * b.x
+            let y: CGFloat = wa * a.y + wc * corner.y + wb * b.y
+            points.append(CGPoint(x: x, y: y))
         }
+        return points
     }
 
     /// Points after `a` up to `b`, no more than `spacing` apart.

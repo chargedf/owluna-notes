@@ -572,24 +572,24 @@ fileprivate struct EditorContent: View {
     }
 
     private func sheetObservers<Content: View>(_ content: Content) -> some View {
+        sheetLifecycleObservers(sheetChangeObservers(content))
+    }
+
+    private func sheetChangeObservers<Content: View>(_ content: Content) -> some View {
         content
         .onChange(of: isPresentingModal) { presenting in session.canvas?.setModalShowing(presenting) }
         .onChange(of: session.recorder.isRecording) { recording in
             announce(recording ? String(localized: "Recording started") : String(localized: "Recording saved"))
         }
         .onChange(of: document.pages.count) { new in announcePages(from: lastPageCount, to: new); lastPageCount = new }
-        .onAppear {
-            knownPages = Set(document.pages.map(\.id))
-            document.noteCurrentPage(session.currentPage)
-            connectSession()
-            // A notebook coming back from behind the tab bar still has its undo history.
-            session.refreshUndoState()
-            refreshNotebookTitles()
-            Task { await session.readContents() }
-        }
+        .onAppear(perform: onEditorAppear)
         .onChange(of: window?.active) { if pane != .single, window?.active == document.id { session.canvas?.paneBecameActive() } }
         .onChange(of: session.mode) { if pane != .secondary { window?.hidesChrome = session.mode != .writing } }
         .onChange(of: store.indexVersion) { _ in  refreshNotebookTitles() }
+    }
+
+    private func sheetLifecycleObservers<Content: View>(_ content: Content) -> some View {
+        content
         .onReceive(Publishers.Merge3(NotificationCenter.default.publisher(for: .NSUndoManagerDidCloseUndoGroup),
                                      NotificationCenter.default.publisher(for: .NSUndoManagerDidUndoChange),
                                      NotificationCenter.default.publisher(for: .NSUndoManagerDidRedoChange))) { _ in session.refreshUndoState() }
@@ -601,6 +601,16 @@ fileprivate struct EditorContent: View {
             guard (note.object as? UUID) == document.id, let page = note.userInfo?["page"] as? UUID, let index = document.index(of: page) else { return }
             session.go(to: index)
         }
+    }
+
+    private func onEditorAppear() {
+        knownPages = Set(document.pages.map(\.id))
+        document.noteCurrentPage(session.currentPage)
+        connectSession()
+        // A notebook coming back from behind the tab bar still has its undo history.
+        session.refreshUndoState()
+        refreshNotebookTitles()
+        Task { await session.readContents() }
     }
 
     /// Flashcards and the study guide.
