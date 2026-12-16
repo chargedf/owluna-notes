@@ -371,10 +371,15 @@ final class PageEndPull: UIView {
         let pixels = CGRect(x: key.rtl ? max(pageWidthPixels - widthPixels, 0) : 0, y: 0, width: widthPixels,
                             height: Int((pageHeight * density).rounded(.up)))
         let isNight = key.night
-        Task.detached(priority: .userInitiated) { [weak self] in
-            let image = PagePaperView.image(of: page, assets: FileManager.default.temporaryDirectory, unit: key.scale, density: key.density,
-                                            pixels: pixels, night: isNight).map(SharedImage.init)
-            await MainActor.run { self?.show(image, density: key.density, order: order) }
+        // Detached rendering captures only Sendable values, never `self`; the main-actor task
+        // awaits the image and updates the layer, avoiding a task-isolated `self` crossing actors.
+        let render = Task.detached(priority: .userInitiated) { () -> SharedImage? in
+            PagePaperView.image(of: page, assets: FileManager.default.temporaryDirectory, unit: key.scale, density: key.density,
+                                pixels: pixels, night: isNight).map(SharedImage.init)
+        }
+        Task { @MainActor [weak self] in
+            let image = await render.value
+            self?.show(image, density: key.density, order: order)
         }
     }
 
