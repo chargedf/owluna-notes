@@ -84,12 +84,25 @@ struct LaunchOverlay: View {
                 }
             }
         }
+        .onAppear {
+            // `.onChange` only fires on a value transition. If the app reached .ready before the splash
+            // appeared, `isReady` is already true and the change handler below would never run, leaving
+            // `ready` stuck at false and the splash on screen forever. Seed it from the current value.
+            ready = isReady
+        }
         .onChange(of: isReady) { isReady in
             ready = isReady
             if isReady && (stillHolding || isHurried) && stillShown { leaveStill() }
         }
         .onChange(of: isHurried) { isHurried in
             if isHurried && ready && stillShown { leaveStill() }
+        }
+        // Belt-and-braces: even if a frame/timeline hiccup keeps `advance` from running, a ready splash
+        // must still hand the library over. This guarantees the curtain always lifts once the app is ready.
+        .task {
+            guard isReady else { return }
+            try? await Task.sleep(for: .milliseconds(120))
+            if !finished { ready = true }
         }
         .allowsHitTesting(false)
         .accessibilityElement(children: .ignore)
@@ -118,7 +131,9 @@ struct LaunchOverlay: View {
     private func advance(to now: Date) {
         defer { lastFrame = now }
         guard let lastFrame, !finished else { return }
-        switch Self.advance(&clock, by: now.timeIntervalSince(lastFrame) * 1000, ready: ready, hurried: isHurried) {
+        // Use the live `isReady` parameter, not the mirrored state: if the app was already ready when the
+        // splash appeared, the state mirror can lag while `.onChange` never fires. The parameter is truth.
+        switch Self.advance(&clock, by: now.timeIntervalSince(lastFrame) * 1000, ready: ready || isReady, hurried: isHurried) {
         case .handOver:
             onHandOver()
         case .finished:
