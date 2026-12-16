@@ -15,6 +15,7 @@ private final class QuietShapeLayer: CAShapeLayer {
 ///
 /// A change of progress or frame moves layers and nothing else. The sheet's paper is drawn once off the main thread
 /// when the page, scale, side or appearance is set, so set them before the pull starts.
+@MainActor
 final class PageEndPull: UIView {
     enum Side { case below, trailing }
 

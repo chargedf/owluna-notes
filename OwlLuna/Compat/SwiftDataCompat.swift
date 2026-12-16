@@ -175,17 +175,17 @@ struct Query<Element: PersistentModel>: DynamicProperty {
         return (try? container.fetch(descriptor)) ?? []
     }
 
-    init() {}
-    init(filter: @escaping (Element) -> Bool) { self.filter = filter }
-    init(sort: SortDescriptor<Element>) { self.sortBy = [sort] }
-    init<T: Comparable>(sort keyPath: KeyPath<Element, T>, ascending: Bool = true) {
+    @MainActor init() {}
+    @MainActor init(filter: @escaping (Element) -> Bool) { self.filter = filter }
+    @MainActor init(sort: SortDescriptor<Element>) { self.sortBy = [sort] }
+    @MainActor init<T: Comparable>(sort keyPath: KeyPath<Element, T>, ascending: Bool = true) {
         self.sortBy = [SortDescriptor(keyPath, ascending: ascending)]
     }
-    init(filter: @escaping (Element) -> Bool, sort: SortDescriptor<Element>) {
+    @MainActor init(filter: @escaping (Element) -> Bool, sort: SortDescriptor<Element>) {
         self.filter = filter
         self.sortBy = [sort]
     }
-    init<T: Comparable>(filter: @escaping (Element) -> Bool, sort keyPath: KeyPath<Element, T>, ascending: Bool = true) {
+    @MainActor init<T: Comparable>(filter: @escaping (Element) -> Bool, sort keyPath: KeyPath<Element, T>, ascending: Bool = true) {
         self.filter = filter
         self.sortBy = [SortDescriptor(keyPath, ascending: ascending)]
     }
