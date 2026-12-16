@@ -26,7 +26,15 @@ protocol CalendarReading: Sendable {
 struct DeviceCalendar: CalendarReading {
     func events(on date: Date, calendar: Calendar) async throws -> [AgendaEvent] {
         let store = EKEventStore()
-        guard try await store.requestFullAccessToEvents() else { throw AgendaError.notAllowed }
+        if #available(iOS 17.0, *) {
+            guard try await store.requestFullAccessToEvents() else { throw AgendaError.notAllowed }
+        } else {
+            // iOS 16 降级：旧版按事件类型请求访问（回调式包装成 async）。
+            let granted = await withCheckedContinuation { continuation in
+                store.requestAccess(to: .event) { ok, _ in continuation.resume(returning: ok) }
+            }
+            guard granted else { throw AgendaError.notAllowed }
+        }
         let start = calendar.startOfDay(for: date)
         guard let end = calendar.date(byAdding: .day, value: 1, to: start) else { return [] }
         return store.events(matching: store.predicateForEvents(withStart: start, end: end, calendars: nil))

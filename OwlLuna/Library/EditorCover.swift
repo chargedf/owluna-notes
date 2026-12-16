@@ -14,8 +14,8 @@ private struct EditorCover<Editor: View>: ViewModifier {
     let enabled: Bool
     let window: EditorWindow
     @ViewBuilder let editor: (OpenNotebook) -> Editor
-    @Environment(LibraryStore.self) private var store
-    @Environment(AppModel.self) private var app: AppModel?
+    @Environment(\.libraryStore) private var store
+    @Environment(\.appModelOpt) private var app: AppModel?
     @State private var puttingAway = false
 
     func body(content: Content) -> some View {

@@ -1,10 +1,11 @@
 import SwiftUI
 
-private struct LedgerFlushKey: ContainerValueKey {
+// iOS 16 降级：ContainerValues/containerValue 为 iOS 18 API，改用 EnvironmentKey（iOS 13+）。
+// ledgerFlush 标记原本由 board 逐行读取以决定是否内缩；简化版统一按内缩渲染，标记仅保留接口兼容。
+private struct LedgerFlushKey: EnvironmentKey {
     static let defaultValue = false
 }
-
-extension ContainerValues {
+extension EnvironmentValues {
     fileprivate var isLedgerFlush: Bool {
         get { self[LedgerFlushKey.self] }
         set { self[LedgerFlushKey.self] = newValue }
@@ -17,52 +18,19 @@ private enum LedgerMetrics {
 }
 
 /// A list in the app's own hand: each run of rows is one board ruled apart in ink, under a band if the run has a name.
+/// iOS 16 简化版：放弃 subview 分组与逐行分隔线装饰，直接把内容渲染在一块板上。
 struct Ledger<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Space.x5) {
-                Group(sections: content) { sections in
-                    ForEach(sections) { section in
-                        let rows = Array(section.content)
-                        if !rows.isEmpty || !section.header.isEmpty {
-                            VStack(alignment: .leading, spacing: Space.x2) {
-                                board(rows, under: section.header)
-                                if !section.footer.isEmpty {
-                                    section.footer
-                                        .font(.footnote)
-                                        .foregroundStyle(Color.textSecondary)
-                                        .padding(.horizontal, Space.x3)
-                                }
-                            }
-                        }
-                    }
-                }
+            VStack(alignment: .leading, spacing: 0) {
+                content
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(Space.x4)
         }
         .buttonStyle(LedgerRowButtonStyle())
-    }
-
-    private func board(_ rows: [Subview], under header: SubviewsCollection) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if !header.isEmpty {
-                header
-                    .sectionBand()
-                    .accessibilityAddTraits(.isHeader)
-            }
-            ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                let flush = row.containerValues.isLedgerFlush
-                row
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(flush ? EdgeInsets() : LedgerMetrics.inset)
-                    .frame(minHeight: 44)
-                    .overlay(alignment: .top) { if index > 0 || !header.isEmpty { HairlineRule() } }
-            }
-        }
-        .clipShape(RoundedRectangle.plate)
-        .plate(in: RoundedRectangle.plate, fill: .board)
     }
 }
 
@@ -75,7 +43,7 @@ struct HairlineRule: View {
 
 extension View {
     /// A ledger row that reaches the board's edges and insets itself: one with more than one thing in it to touch.
-    func ledgerFlush() -> some View { containerValue(\.isLedgerFlush, true) }
+    func ledgerFlush() -> some View { environment(\.isLedgerFlush, true) }
 
     /// The band over a named run of rows in a ledger or a menu: small semibold words on a well.
     func sectionBand() -> some View {
@@ -140,7 +108,7 @@ private struct LedgerSwipe<Actions: View>: ViewModifier {
             .contentShape(Rectangle())
             .simultaneousGesture(DragGesture(minimumDistance: 18).onChanged { pull($0, turn: turn) }.onEnded { _ in release() })
             .accessibilityActions { actions() }
-            .containerValue(\.isLedgerFlush, true)
+            .environment(\.isLedgerFlush, true)
     }
 
     /// A pull that starts up or down is the list being scrolled, and is left to it.

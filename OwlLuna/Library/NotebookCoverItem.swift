@@ -5,7 +5,7 @@ struct RecordCover: View {
     let record: NotebookRecord
     let width: CGFloat
     var showsShadow = true
-    @Environment(LibraryStore.self) private var store
+    @Environment(\.libraryStore) private var store
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.displayScale) private var displayScale
@@ -29,9 +29,9 @@ struct NotebookCoverItem: View {
     let zoomNamespace: Namespace.ID
     var showsFolder = false
     let action: () -> Void
-    @Environment(LibraryStore.self) private var store
-    @Environment(LibraryChangeCenter.self) private var changes
-    @Environment(AppModel.self) private var app: AppModel?
+    @Environment(\.libraryStore) private var store
+    @Environment(\.libraryChangeCenter) private var changes
+    @Environment(\.appModelOpt) private var app: AppModel?
     @Environment(\.undoManager) private var undoManager
 
     var body: some View {

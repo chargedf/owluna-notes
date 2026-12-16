@@ -4,7 +4,7 @@ import SwiftUI
 struct SyncNoticeButton: View {
     let sync: SyncCenter
     let onOpen: (NotebookRecord) -> Void
-    @Environment(LibraryStore.self) private var store
+    @Environment(\.libraryStore) private var store
     @State private var showing = false
     @State private var confirmingDelete = false
     @State private var confirmingReplace = false
@@ -55,7 +55,7 @@ private struct SyncNoticeCard: View {
     let onOpen: (NotebookRecord) -> Void
     let onDelete: () -> Void
     let onReplace: () -> Void
-    @Environment(LibraryStore.self) private var store
+    @Environment(\.libraryStore) private var store
     @Environment(\.panelClose) private var close
 
     var body: some View {
@@ -240,7 +240,7 @@ struct SyncThread: View {
 /// Said under a notebook that iCloud hasn't uploaded all of yet.
 struct UploadMark: View {
     let id: UUID
-    @Environment(AppModel.self) private var app: AppModel?
+    @Environment(\.appModelOpt) private var app: AppModel?
 
     var body: some View {
         if app?.sync.isUploading(id) == true {

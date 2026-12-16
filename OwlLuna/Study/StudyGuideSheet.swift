@@ -3,8 +3,8 @@ import SwiftUI
 /// The main points of a notebook and practice questions about it, written by the model on this iPad.
 struct StudyGuideSheet: View {
     let session: EditorSession
-    @Environment(FlashcardLibrary.self) private var library
-    @Environment(EditorWindow.self) private var window: EditorWindow?
+    @Environment(\.flashcardLibrary) private var library
+    @Environment(\.editorWindowOpt) private var window: EditorWindow?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var scope: StudyScope

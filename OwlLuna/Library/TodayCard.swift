@@ -9,8 +9,8 @@ struct DeskCards: View {
     var asRows = false
     let onOpen: (NotebookRecord, UUID?, String) -> Void
 
-    @Environment(LibraryStore.self) private var store
-    @Environment(FlashcardLibrary.self) private var flashcards
+    @Environment(\.libraryStore) private var store
+    @Environment(\.flashcardLibrary) private var flashcards
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.scenePhase) private var scenePhase
@@ -166,7 +166,7 @@ struct TodayCard: View {
     let zoomNamespace: Namespace.ID
     var asRow = false
     let action: () -> Void
-    @Environment(LibraryStore.self) private var store
+    @Environment(\.libraryStore) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var image: UIImage?
     @PaperNight private var night

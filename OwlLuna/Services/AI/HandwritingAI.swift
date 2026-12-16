@@ -1,5 +1,5 @@
 import Foundation
-import Vision
+@preconcurrency import Vision
 import UIKit
 
 /// 手写笔记 AI 处理：本机 OCR（Apple Vision，离线）+ 自定义大模型归纳整理。

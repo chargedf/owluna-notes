@@ -282,7 +282,7 @@ private struct FrontProbe: UIViewRepresentable {
 private struct IncomingPDFRows: View {
     let desk: IncomingPDFDesk
     @Environment(\.panelClose) private var close
-    @Environment(LibraryStore.self) private var store
+    @Environment(\.libraryStore) private var store
     @Query(filter:  { $0.deletedAt == nil }) private var records: [NotebookRecord]
     /// Grows with the rows' words, so a symbol stays inside it and every row's words start in one line.
     @ScaledMetric(relativeTo: .callout) private var iconColumn: CGFloat = 28

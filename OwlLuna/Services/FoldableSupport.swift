@@ -67,7 +67,7 @@ struct ColumnCountPreference: PreferenceKey {
 
 extension View {
     /// 包裹在根视图外层以启用折叠屏感知。
-    func foldAware() -> some View { FoldAwareContainer(content: self) }
+    func foldAware() -> some View { FoldAwareContainer(content: { self }) }
 
     /// 读取由 AdaptiveColumns 传递的列数。
     func onColumnCount(_ perform: @escaping (Int) -> Void) -> some View {

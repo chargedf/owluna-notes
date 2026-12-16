@@ -176,18 +176,11 @@ extension ButtonStyle where Self == BarIconButtonStyle {
 struct BarGroup<Content: View>: View {
     var spread = false
     @ViewBuilder var content: Content
-    @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
+        // iOS 16 降级：Group(subviews:) 为 iOS 18 subview 内省 API，低版本直接渲染内容（省略分隔线）。
         HStack(spacing: 0) {
-            Group(subviews: content) { cells in
-                ForEach(cells) { cell in
-                    if cell.id != cells.first?.id {
-                        Rectangle().fill(plateEdge(contrast)).frame(width: 1).padding(.vertical, BarMetrics.inset)
-                    }
-                    cell
-                }
-            }
+            content
         }
         .buttonStyle(BarIconButtonStyle(spread: spread))
         .background { Color.clear.plate(in: RoundedRectangle.plate).padding(.vertical, BarMetrics.inset) }

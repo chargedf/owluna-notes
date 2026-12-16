@@ -103,7 +103,8 @@ struct PlatePair<Value: Hashable>: View {
         return Button { selection = choice.0 } label: { Text(choice.1).frame(maxWidth: .infinity) }
             .buttonStyle(.owlLuna(chosen ? .primary : .secondary))
             .accessibilityAddTraits(chosen ? .isSelected : [])
-            .accessibilityIdentifier(identifier.map { "\($0).\(tag)" } ?? "", isEnabled: identifier != nil)
+            // iOS 16 降级：accessibilityIdentifier(_:isEnabled:) 需 iOS 18，改为按条件设置。
+            .accessibilityIdentifier(identifier.map { "\($0).\(tag)" } ?? "")
     }
 }
 
@@ -136,7 +137,7 @@ struct ProofStrip: View {
                     }
                     .padding(inset)
                     .overlay(alignment: .topLeading) { bracket }
-                    .coordinateSpace(.named(Self.space))
+                    .coordinateSpace(name: Self.space)
                 }
                 .onAppear { proxy.scrollTo(range.lowerBound, anchor: .center) }
             }

@@ -47,17 +47,28 @@ extension EnvironmentValues {
     @Entry fileprivate var noticeKeys: NoticeKeys?
 }
 
-extension ContainerValues {
-    /// A notice's field ruled in tomato, as what was typed in it didn't work.
-    @Entry fileprivate var isNoticeFieldWrong = false
-    /// Shown in a notice as it is, not in a field's well.
-    @Entry fileprivate var isNoticeBare = false
+// iOS 16 降级：ContainerValues/containerValue 为 iOS 18 API，改用 EnvironmentKey（iOS 13+）。
+private struct NoticeFieldWrongKey: EnvironmentKey {
+    static let defaultValue = false
+}
+private struct NoticeBareKey: EnvironmentKey {
+    static let defaultValue = false
+}
+extension EnvironmentValues {
+    fileprivate var isNoticeFieldWrong: Bool {
+        get { self[NoticeFieldWrongKey.self] }
+        set { self[NoticeFieldWrongKey.self] = newValue }
+    }
+    fileprivate var isNoticeBare: Bool {
+        get { self[NoticeBareKey.self] }
+        set { self[NoticeBareKey.self] = newValue }
+    }
 }
 
 extension View {
-    func noticeFieldWrong(_ wrong: Bool) -> some View { containerValue(\.isNoticeFieldWrong, wrong) }
+    func noticeFieldWrong(_ wrong: Bool) -> some View { environment(\.isNoticeFieldWrong, wrong) }
 
-    func noticeBare() -> some View { containerValue(\.isNoticeBare, true) }
+    func noticeBare() -> some View { environment(\.isNoticeBare, true) }
 }
 
 /// A board with a cloth edge that says what kind of notice it is, over its words, its fields and its buttons.
@@ -85,33 +96,17 @@ private struct NoticeCard<Fields: View, Actions: View>: View {
                         .foregroundStyle(Color.textSecondary)
                         .padding(.top, Space.x1)
                 }
-                Group(subviews: fields) { fields in
-                    if !fields.isEmpty {
-                        VStack(spacing: Space.x2) {
-                            ForEach(fields) { field in
-                                if field.containerValues.isNoticeBare {
-                                    field
-                                } else {
-                                    field
-                                        .textFieldStyle(.plain)
-                                        .foregroundStyle(Color.ink)
-                                        .padding(.horizontal, Space.x3)
-                                        .frame(minHeight: 44)
-                                        .well(in: RoundedRectangle.plate)
-                                        .overlay {
-                                            if field.containerValues.isNoticeFieldWrong {
-                                                RoundedRectangle.plate.strokeBorder(Color.destructiveCloth, lineWidth: 1.5)
-                                            }
-                                        }
-                                }
-                            }
-                        }
-                        .padding(.top, Space.x3)
-                        .submitLabel(.done)
-                        .onSubmit { keys.main?() }
-                        .background { FirstFieldFocus() }
-                    }
+                // iOS 16 降级：Group(subviews:)/ContainerValues 为 iOS 18 subview 内省 API，
+                // 低版本直接渲染字段并套用统一输入框样式（省略 bare/wrong 的逐字段标记）。
+                VStack(spacing: Space.x2) {
+                    fields
+                        .textFieldStyle(.plain)
+                        .foregroundStyle(Color.ink)
                 }
+                .padding(.top, Space.x3)
+                .submitLabel(.done)
+                .onSubmit { keys.main?() }
+                .background { FirstFieldFocus() }
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: Space.x2) { actions }
                     VStack(alignment: .trailing, spacing: 0) { actions }

@@ -10,7 +10,7 @@ struct ReviewDeck: Identifiable {
 /// A notebook's flashcards: study them, look through them, write one, or make them from the study tape on its pages.
 struct DeckSheet: View {
     let session: EditorSession
-    @Environment(FlashcardLibrary.self) private var library
+    @Environment(\.flashcardLibrary) private var library
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -251,7 +251,7 @@ private struct DeckRow: View {
     let page: Int?
     let today: String
     let edit: () -> Void
-    @Environment(FlashcardLibrary.self) private var library
+    @Environment(\.flashcardLibrary) private var library
     @State private var image: UIImage?
 
     var body: some View {
@@ -287,7 +287,7 @@ struct CardComposer: View {
     var session: EditorSession?
     /// Called with the card once it is kept.
     var onSave: ((Flashcard) -> Void)?
-    @Environment(FlashcardLibrary.self) private var library
+    @Environment(\.flashcardLibrary) private var library
     @Environment(\.dismiss) private var dismiss
     @State private var draft: CardDraft
     @State private var frontImage: UIImage?

@@ -119,10 +119,10 @@ fileprivate struct EditorContent: View {
     var isCovered = false
     let close: () -> Void
 
-    @Environment(LibraryStore.self) private var store
-    @Environment(FlashcardLibrary.self) private var flashcards
-    @Environment(AppModel.self) private var app: AppModel?
-    @Environment(EditorWindow.self) private var window: EditorWindow?
+    @Environment(\.libraryStore) private var store
+    @Environment(\.flashcardLibrary) private var flashcards
+    @Environment(\.appModelOpt) private var app: AppModel?
+    @Environment(\.editorWindowOpt) private var window: EditorWindow?
     @Environment(\.editorPane) private var pane
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.horizontalSizeClass) private var sizeClass

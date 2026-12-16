@@ -14,7 +14,15 @@ enum InkTranslation {
 
     /// The languages offered: the ones the iPad is set to first, then the rest by name.
     static func languages() async -> [Locale.Language] {
-        let supported = isScripted ? ["es", "fr", "de"].map(Locale.Language.init(identifier:)) : await LanguageAvailability().supportedLanguages
+        let supported: [Locale.Language]
+        if isScripted {
+            supported = ["es", "fr", "de"].map(Locale.Language.init(identifier:))
+        } else if #available(iOS 18.0, *) {
+            supported = await LanguageAvailability().supportedLanguages
+        } else {
+            // iOS 16 降级：系统翻译不可用，返回空列表（翻译入口随之不可用）。
+            supported = []
+        }
         return ordered(supported, preferred: Locale.preferredLanguages.map(Locale.Language.init(identifier:)))
     }
 
@@ -45,6 +53,7 @@ enum InkTranslation {
             .joined(separator: "\n")
     }
 
+    @available(iOS 18.0, *)
     static func translate(_ text: String, with session: TranslationSession) async throws -> String {
         let lines = lines(of: text)
         guard !lines.isEmpty else { return text }

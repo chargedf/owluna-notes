@@ -6,8 +6,8 @@ struct EditorPanes: View {
     let primary: OpenNotebook
     let sceneID: String?
     let onClose: () -> Void
-    @Environment(EditorWindow.self) private var window
-    @Environment(LibraryStore.self) private var store
+    @Environment(\.editorWindow) private var window
+    @Environment(\.libraryStore) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var size = CGSize.zero

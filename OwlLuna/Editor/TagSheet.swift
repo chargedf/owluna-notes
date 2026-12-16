@@ -32,7 +32,7 @@ struct TagSheet: View {
     private let overPages: Bool
     private let onDone: ([String], [String]) -> Void
 
-    @Environment(LibraryStore.self) private var store
+    @Environment(\.libraryStore) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var tags: [String] = []
     @State private var mixed: [String] = []
@@ -219,7 +219,7 @@ enum TagTarget: Identifiable, Hashable {
 struct EditorTagSheet: View {
     let document: NotebookDocument
     let target: TagTarget
-    @Environment(LibraryStore.self) private var store
+    @Environment(\.libraryStore) private var store
 
     var body: some View {
         let known = document.manifest.library.tags + document.manifest.pageTags

@@ -6,7 +6,7 @@ struct StudyCard: View {
     var asRow = false
     /// Opens a notebook at the page a card was made on.
     let onOpenPage: (UUID, UUID) -> Void
-    @Environment(FlashcardLibrary.self) private var library
+    @Environment(\.flashcardLibrary) private var library
     @State private var reviewing: ReviewDeck?
 
     static func notebooks(in records: [NotebookRecord]) -> [UUID] {

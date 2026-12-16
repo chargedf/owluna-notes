@@ -4,8 +4,8 @@ struct LibrarySidebar: View {
     @Binding var showingSettings: Bool
     /// Hides the sidebar; nil where it can't be hidden.
     var hideSidebar: (() -> Void)?
-    @Environment(LibraryStore.self) private var store
-    @Environment(LibraryChangeCenter.self) private var changes
+    @Environment(\.libraryStore) private var store
+    @Environment(\.libraryChangeCenter) private var changes
     @Environment(\.undoManager) private var undoManager
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.locale) private var locale

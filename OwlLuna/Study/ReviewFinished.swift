@@ -6,8 +6,8 @@ struct ReviewFinished: View {
     let all: [DeckCard]
     /// Starts another sitting with these cards.
     let restart: ([DeckCard]) -> Void
-    @Environment(FlashcardLibrary.self) private var library
-    @Environment(WritingActivity.self) private var activity
+    @Environment(\.flashcardLibrary) private var library
+    @Environment(\.writingActivity) private var activity
     @Environment(\.dismiss) private var dismiss
 
     /// This week's study days, or nil when none are being kept: the history is off, or its file is from a newer build.

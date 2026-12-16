@@ -9,12 +9,12 @@ struct EditorScreen: View {
     var beforeClose: (() async -> Bool)?
     let onClose: () -> Void
 
-    @Environment(LibraryStore.self) private var store
-    @Environment(WritingActivity.self) private var activity
-    @Environment(AppModel.self) private var app: AppModel?
+    @Environment(\.libraryStore) private var store
+    @Environment(\.writingActivity) private var activity
+    @Environment(\.appModelOpt) private var app: AppModel?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.editorPane) private var pane
-    @Environment(EditorWindow.self) private var window: EditorWindow?
+    @Environment(\.editorWindowOpt) private var window: EditorWindow?
     @State private var document: NotebookDocument?
     @State private var failure: String?
     @State private var isClosing = false

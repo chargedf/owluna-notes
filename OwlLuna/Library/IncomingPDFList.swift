@@ -3,7 +3,7 @@ import SwiftUI
 struct IncomingPDFList: View {
     let desk: IncomingPDFDesk
     @Environment(\.dismiss) private var dismiss
-    @Environment(LibraryStore.self) private var store
+    @Environment(\.libraryStore) private var store
     @Query(filter:  { $0.deletedAt == nil }) private var records: [NotebookRecord]
     @State private var search = ""
     @FocusState private var searching: Bool

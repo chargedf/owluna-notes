@@ -103,7 +103,11 @@ struct InkTextSheet: View {
         .translationTask(configuration) { @Sendable session in
             guard let source = await pendingSource() else { return }
             do {
-                await finishTranslation(.success(try await InkTranslation.translate(source, with: session)))
+                if #available(iOS 18.0, *) {
+                    await finishTranslation(.success(try await InkTranslation.translate(source, with: session)))
+                } else {
+                    await finishTranslation(.success(source))
+                }
             } catch {
                 await finishTranslation(.failure(error))
             }

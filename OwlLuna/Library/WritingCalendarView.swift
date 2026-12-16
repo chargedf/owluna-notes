@@ -9,8 +9,8 @@ struct CalendarChoice: Hashable {
 struct WritingCalendarView: View {
     let onChoose: (CalendarChoice) -> Void
 
-    @Environment(WritingActivity.self) private var activity
-    @Environment(LibraryStore.self) private var store
+    @Environment(\.writingActivity) private var activity
+    @Environment(\.libraryStore) private var store
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -380,7 +380,7 @@ private struct CalendarPageCard: View {
     /// A locked notebook's pages are listed, but what is on them isn't shown.
     var isLocked = false
     let action: () -> Void
-    @Environment(LibraryStore.self) private var store
+    @Environment(\.libraryStore) private var store
     @State private var image: UIImage?
     @PaperNight private var night
     @AppStorage(SettingsKey.evenHighlights) private var evenHighlights = false

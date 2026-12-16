@@ -43,8 +43,8 @@ struct WebDAVClient: Sendable {
 
     /// 确保远端目录存在（逐级 MKCOL，已存在视为成功）。
     func ensureDirectory() async throws {
-        var components = baseURL.pathComponents.filter { $0 != "/" }
-        var cursor = baseURL.deletingLastPathComponent() // 从根开始逐级建
+        let components = baseURL.pathComponents.filter { $0 != "/" }
+        let cursor = baseURL.deletingLastPathComponent() // 从根开始逐级建
         // 简单可靠做法：对完整路径发 MKCOL；207/201/405 均视为 OK。
         let request = authenticatedRequest(baseURL, method: "MKCOL")
         let (_, response) = try await URLSession.shared.data(for: request)

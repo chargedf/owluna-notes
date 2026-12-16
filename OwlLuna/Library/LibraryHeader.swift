@@ -7,7 +7,7 @@ struct LibraryHeader: View {
     let showsRhythm: Bool
     let onOpenPage: (NotebookRecord, UUID) -> Void
 
-    @Environment(WritingActivity.self) private var activity
+    @Environment(\.writingActivity) private var activity
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var width: CGFloat = 0
 
@@ -140,7 +140,7 @@ struct InkLines: Shape {
 /// This week as a row of the shelf's ledger at the accessibility sizes, where the strip would be.
 struct WeekSummaryRow: View {
     let onOpenPage: (NotebookRecord, UUID) -> Void
-    @Environment(WritingActivity.self) private var activity
+    @Environment(\.writingActivity) private var activity
     @State private var showingCalendar = false
 
     var body: some View {
@@ -194,7 +194,7 @@ extension View {
 private struct WritingCalendarPresenter: ViewModifier {
     @Binding var isPresented: Bool
     let onOpenPage: (NotebookRecord, UUID) -> Void
-    @Environment(LibraryStore.self) private var store
+    @Environment(\.libraryStore) private var store
     @State private var chosen: CalendarChoice?
 
     func body(content: Content) -> some View {

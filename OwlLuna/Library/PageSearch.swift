@@ -206,7 +206,7 @@ private struct PageHitCard: View {
     let query: String
     let zoomNamespace: Namespace.ID
     let action: () -> Void
-    @Environment(LibraryStore.self) private var store
+    @Environment(\.libraryStore) private var store
     @State private var image: UIImage?
     @PaperNight private var night
     @AppStorage(SettingsKey.evenHighlights) private var evenHighlights = false

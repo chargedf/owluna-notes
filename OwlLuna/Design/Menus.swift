@@ -5,11 +5,12 @@ extension EnvironmentValues {
     @Entry fileprivate var menuRowChosen = false
 }
 
-private struct MenuBreakKey: ContainerValueKey {
+// iOS 16 降级：ContainerValueKey/ContainerValues 为 iOS 18 API，改用 EnvironmentKey（iOS 13+）。
+private struct MenuBreakKey: EnvironmentKey {
     static let defaultValue = false
 }
 
-extension ContainerValues {
+extension EnvironmentValues {
     fileprivate var isMenuBreak: Bool {
         get { self[MenuBreakKey.self] }
         set { self[MenuBreakKey.self] = newValue }
@@ -261,18 +262,12 @@ struct OwlLunaPicker<Value: Hashable, Options: View>: View {
     }
 
     var body: some View {
-        Group(sections: options) { sections in
-            ForEach(sections) { section in
-                Section {
-                    ForEach(section.content) { option in
-                        let value = option.containerValues.tag(for: Value.self)
-                        Button { if let value { selection = value } } label: { option }
-                            .menuChosen(value == selection)
-                    }
-                } header: {
-                    if !section.header.isEmpty { section.header } else if let title { title }
-                }
-            }
+        // iOS 16 降级：Group(sections:)/containerValues.tag(for:) 为 iOS 18 subview 内省 API。
+        // 用系统标准 Picker（iOS 13+）承接 options 的 .tag() 与 selection，选择功能完整。
+        Picker(selection: $selection) {
+            options
+        } label: {
+            if let title { title } else { EmptyView() }
         }
     }
 }
@@ -280,7 +275,7 @@ struct OwlLunaPicker<Value: Hashable, Options: View>: View {
 /// A wider rule between two runs of rows in a menu.
 struct MenuBreak: View {
     var body: some View {
-        Color.clear.frame(height: 0).containerValue(\.isMenuBreak, true)
+        Color.clear.frame(height: 0).environment(\.isMenuBreak, true)
     }
 }
 
@@ -295,31 +290,9 @@ private struct MenuRows<Content: View>: View {
 
     var body: some View {
         ScrollView {
+            // iOS 16 降级：Group(sections:)/containerValues 为 iOS 18 subview 内省 API，低版本直接渲染内容。
             VStack(alignment: .leading, spacing: 0) {
-                Group(sections: content) { sections in
-                    ForEach(sections) { section in
-                        let first = section.id == sections.first?.id
-                        if !section.header.isEmpty {
-                            section.header
-                                .sectionBand()
-                                .overlay(alignment: .top) { if !first { HairlineRule() } }
-                                .overlay(alignment: .bottom) { HairlineRule() }
-                                .accessibilityAddTraits(.isHeader)
-                        } else if !first {
-                            MenuStrip()
-                        }
-                        let rows = Array(section.content)
-                        ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                            let breaks = row.containerValues.isMenuBreak
-                            let afterBreak = index > 0 && rows[index - 1].containerValues.isMenuBreak
-                            if breaks {
-                                if index > 0, index < rows.count - 1, !afterBreak { MenuStrip() }
-                            } else {
-                                row.overlay(alignment: .top) { if index > 0, !afterBreak { HairlineRule() } }
-                            }
-                        }
-                    }
-                }
+                content
             }
         }
         .scrollBounceBehavior(.basedOnSize)

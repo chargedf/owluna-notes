@@ -75,7 +75,7 @@ struct OwlLunaRoot: View {
         .background(Color.paper.ignoresSafeArea())
         .risesIntoTitlebar()
         .progressViewStyle(.thread)
-        .environment(curtain)
+        .environment(\.launchCurtainOpt, curtain)
         .appModels(app)
         .task {
             BenchProbes.phase("rootTask")
@@ -118,6 +118,6 @@ extension View {
     /// what it presents before the environment it inherits arrives, and a view reading one of these would stop the app.
     @MainActor
     func appModels(_ app: AppModel = .shared) -> some View {
-        environment(app).environment(app.library).environment(app.activity).environment(app.flashcards).modelContainer(app.container)
+        environment(\.appModel, app).environment(\.appModelOpt, app).environment(\.libraryStore, app.library).environment(\.writingActivity, app.activity).environment(\.flashcardLibrary, app.flashcards).modelContainer(app.container)
     }
 }

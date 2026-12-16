@@ -27,8 +27,7 @@ private extension UIView {
 
 @MainActor
 final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanvasViewDelegate,
-                                 InkObserver, EditorCanvasControlling, UIGestureRecognizerDelegate, UIDropInteractionDelegate, UITextViewDelegate,
-                                 UIPencilInteractionDelegate {
+                                 InkObserver, EditorCanvasControlling, UIGestureRecognizerDelegate, UIDropInteractionDelegate, UITextViewDelegate {
     private let session: EditorSession
     private var document: NotebookDocument { session.document }
     private let scrollView = PageScrollView()
@@ -283,7 +282,10 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
         laserGesture.isEnabled = false
         view.addGestureRecognizer(laserGesture)
         view.addInteraction(UIDropInteraction(delegate: self))
-        view.addInteraction(UIPencilInteraction(delegate: self))
+        // iOS 16 降级：UIPencilInteraction(delegate:) 需 iOS 17.5，低版本跳过（双击/挤压手势不可用）。
+        if #available(iOS 17.5, *) {
+            view.addInteraction(UIPencilInteraction(delegate: self))
+        }
         if PencilGestures.squeezeIsScripted {
             let squeeze = UITapGestureRecognizer(target: self, action: #selector(scriptedSqueeze))
             squeeze.numberOfTouchesRequired = 2
@@ -324,14 +326,19 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
         shapePan.delegate = self
         NotificationCenter.default.addObserver(self, selector: #selector(toolChanged), name: Toolbox.didChange, object: toolbox)
         setDrawingPolicy(session.drawingInput.policy)
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]) { (self: Self, _) in
-            self.updatePageEdges()
-            self.updateNight()
+        // iOS 16 降级：registerForTraitChanges 需 iOS 17。低版本用 traitCollectionDidChange 兜底（见下）。
+        if #available(iOS 17.0, *) {
+            registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]) { (self: Self, _) in
+                self.updatePageEdges()
+                self.updateNight()
+            }
         }
         NotificationCenter.default.addObserver(self, selector: #selector(settingsChanged), name: UserDefaults.didChangeNotification, object: nil)
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
-            self.layoutZoomPanel()
-            self.updateInsets()
+        if #available(iOS 17.0, *) {
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
+                self.layoutZoomPanel()
+                self.updateInsets()
+            }
         }
         NotificationCenter.default.addObserver(self, selector: #selector(sceneDidActivate), name: UIScene.didActivateNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardChanged), name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
@@ -4343,17 +4350,6 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
         if !unreadWriting.isEmpty, !(toolbox.typesHandwriting && PencilGestures.writes(toolbox.tool)) { typeUnreadWriting() }
     }
 
-    // MARK: UIPencilInteractionDelegate
-
-    func pencilInteraction(_ interaction: UIPencilInteraction, didReceiveTap tap: UIPencilInteraction.Tap) {
-        perform(.setting(SettingsKey.pencilDoubleTap), preferred: UIPencilInteraction.preferredTapAction, at: tap.hoverPose?.location)
-    }
-
-    func pencilInteraction(_ interaction: UIPencilInteraction, didReceiveSqueeze squeeze: UIPencilInteraction.Squeeze) {
-        guard squeeze.phase == .ended else { return }
-        perform(.setting(SettingsKey.pencilSqueeze), preferred: UIPencilInteraction.preferredSqueezeAction, at: squeeze.hoverPose?.location)
-    }
-
     @objc private func scriptedSqueeze(_ gesture: UITapGestureRecognizer) {
         perform(.palette, preferred: .ignore, at: gesture.location(in: view))
     }
@@ -4479,5 +4475,19 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
                                                    y: (offset.y + inset.top) * ratio - scrollView.contentInset.top))
         updateWindow(force: true)
         trackInkDrag()
+    }
+}
+
+// iOS 16 降级：Pencil 双击 / 挤压交互的 delegate 方法依赖 iOS 17.5 的 Tap/Squeeze 类型。
+// 放进带 availability 的 extension，低版本系统下协议遵循与方法不参与编译。
+@available(iOS 17.5, *)
+extension PageStackController: UIPencilInteractionDelegate {
+    func pencilInteraction(_ interaction: UIPencilInteraction, didReceiveTap tap: UIPencilInteraction.Tap) {
+        perform(.setting(SettingsKey.pencilDoubleTap), preferred: UIPencilInteraction.preferredTapAction, at: tap.hoverPose?.location)
+    }
+
+    func pencilInteraction(_ interaction: UIPencilInteraction, didReceiveSqueeze squeeze: UIPencilInteraction.Squeeze) {
+        guard squeeze.phase == .ended else { return }
+        perform(.setting(SettingsKey.pencilSqueeze), preferred: UIPencilInteraction.preferredSqueezeAction, at: squeeze.hoverPose?.location)
     }
 }

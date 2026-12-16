@@ -6,7 +6,7 @@ struct OpenBookSpread: View {
     let record: NotebookRecord
     let zoomNamespace: Namespace.ID
     let action: (String) -> Void
-    @Environment(LibraryStore.self) private var store
+    @Environment(\.libraryStore) private var store
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.colorScheme) private var colorScheme

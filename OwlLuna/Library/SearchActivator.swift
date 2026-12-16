@@ -6,7 +6,7 @@ struct SearchActivator: UIViewRepresentable {
     let isCovered: Bool
     let onFind: () -> Void
     @Environment(\.undoManager) private var undoManager
-    @Environment(AppModel.self) private var app: AppModel?
+    @Environment(\.appModelOpt) private var app: AppModel?
 
     func makeUIView(context: Context) -> ActivatorView { ActivatorView() }
 

@@ -144,7 +144,7 @@ private struct LinkNotebookPicker: View {
 private struct LinkNotebookPages: View {
     let record: NotebookRecord
     let choose: (PageLink) -> Void
-    @Environment(LibraryStore.self) private var store
+    @Environment(\.libraryStore) private var store
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var pages: [NotebookPage] = []
     @State private var loaded = false

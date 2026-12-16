@@ -9,11 +9,11 @@ struct OwlLunaToggleStyle: ToggleStyle {
     private struct Switch: View {
         let configuration: Configuration
         @Environment(\.isEnabled) private var isEnabled
-        @Environment(\.labelsVisibility) private var labels
 
         var body: some View {
             HStack(spacing: Space.x3) {
-                if labels != .hidden {
+                // iOS 16 降级：labelsVisibility 为 iOS 18 API，这里始终显示标签。
+                if true {
                     configuration.label
                         .foregroundStyle(isEnabled ? Color.ink : Color.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)

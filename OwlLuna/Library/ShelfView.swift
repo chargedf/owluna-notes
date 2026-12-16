@@ -19,15 +19,15 @@ struct ShelfView: View {
     let onWhiteboard: () -> Void
     let isCovered: Bool
 
-    @Environment(LibraryStore.self) private var store
-    @Environment(FlashcardLibrary.self) private var flashcards
+    @Environment(\.libraryStore) private var store
+    @Environment(\.flashcardLibrary) private var flashcards
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.undoManager) private var undoManager
-    @Environment(LibraryChangeCenter.self) private var changes
-    @Environment(AppModel.self) private var app: AppModel?
-    @Environment(ShelfRequests.self) private var requests: ShelfRequests?
+    @Environment(\.libraryChangeCenter) private var changes
+    @Environment(\.appModelOpt) private var app: AppModel?
+    @Environment(\.shelfRequestsOpt) private var requests: ShelfRequests?
     @Environment(\.libraryInStrip) private var inStrip
     @Environment(\.verticalBar) private var rail
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -537,18 +537,9 @@ struct ShelfView: View {
         scroller {
             LazyVStack(alignment: .leading, spacing: Space.x5) {
                 LibraryHeader(title: title, summary: subtitle(visible), showsRhythm: false, onOpenPage: onOpenPage)
-                Group(subviews: desk) { rows in
-                    if !rows.isEmpty {
-                        ShelfListBoard {
-                            ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                                row
-                                    .padding(.horizontal, Space.x3)
-                                    .padding(.vertical, Space.x2)
-                                    .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                                    .overlay(alignment: .top) { if index > 0 { ShelfRule() } }
-                            }
-                        }
-                    }
+                // iOS 16 降级：Group(subviews:) 为 iOS 18 subview 内省 API，低版本直接渲染内容。
+                ShelfListBoard {
+                    desk
                 }
                 if showsPageHits { pageBoard(visible, hits: pageHits.pages, more: pageHits.more, query: hitsQuery) }
                 ForEach(groups(visible)) { shelf in

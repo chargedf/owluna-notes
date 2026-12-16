@@ -7,7 +7,7 @@ struct StickerDrawer: View {
     let onPickOwn: (CustomSticker) -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.displayScale) private var displayScale
-    @Environment(LibraryStore.self) private var store
+    @Environment(\.libraryStore) private var store
     @State private var own: [CustomSticker] = []
     @State private var pickingPhoto = false
     @State private var photo: PhotosPickerItem?

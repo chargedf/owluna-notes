@@ -7,7 +7,7 @@ struct OnThisDayCard: View {
     let action: () -> Void
     let onHide: () -> Void
     let onTurnOff: () -> Void
-    @Environment(LibraryStore.self) private var store
+    @Environment(\.libraryStore) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var image: UIImage?
     @PaperNight private var night

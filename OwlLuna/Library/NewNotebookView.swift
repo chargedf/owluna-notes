@@ -4,7 +4,7 @@ struct NewNotebookView: View {
     let folder: FolderRecord?
     let onCreated: (UUID) -> Void
 
-    @Environment(LibraryStore.self) private var store
+    @Environment(\.libraryStore) private var store
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var contrast

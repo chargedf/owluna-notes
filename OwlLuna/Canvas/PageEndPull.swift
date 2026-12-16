@@ -154,13 +154,21 @@ final class PageEndPull: UIView {
         addSubview(sheet)
 
         applyColours()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self,
-                                 UITraitPreferredContentSizeCategory.self, UITraitDisplayScale.self]) { (view: PageEndPull, _) in
-            view.traitsDidChange()
+        // iOS 16 降级：registerForTraitChanges 需 iOS 17，低版本由 traitCollectionDidChange 兜底。
+        if #available(iOS 17.0, *) {
+            registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self,
+                                     UITraitPreferredContentSizeCategory.self, UITraitDisplayScale.self]) { (view: PageEndPull, _) in
+                view.traitsDidChange()
+            }
         }
     }
 
     required init?(coder: NSCoder) { fatalError() }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if #available(iOS 17.0, *) {} else { traitsDidChange() }
+    }
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
@@ -197,7 +205,11 @@ final class PageEndPull: UIView {
     private var paperColour: UIColor { page?.paperShown(night: night) ?? PageRenderer.paperColor(.white) }
     private var paperTraits: UITraitCollection {
         let dark = page?.isDark(night: night) ?? false
-        return traitCollection.modifyingTraits { $0.userInterfaceStyle = dark ? .dark : .light }
+        if #available(iOS 17.0, *) {
+            return traitCollection.modifyingTraits { $0.userInterfaceStyle = dark ? .dark : .light }
+        }
+        // iOS 16 降级：用 traitsFrom 合并覆盖样式。
+        return UITraitCollection(traitsFrom: [traitCollection, UITraitCollection(userInterfaceStyle: dark ? .dark : .light)])
     }
 
     private func applyColours() {

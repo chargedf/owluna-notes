@@ -551,7 +551,7 @@ private extension PKStrokePoint {
             return PKStrokePoint(location: place, timeOffset: time, size: size, opacity: opacity, force: force, azimuth: azimuth, altitude: altitude,
                                  secondaryScale: secondaryScale, threshold: threshold)
         }
-        return PKStrokePoint(location: place, timeOffset: time, size: size, opacity: opacity, force: force, azimuth: azimuth, altitude: altitude,
-                             secondaryScale: secondaryScale)
+        // iOS 16 降级：基础初始化器不含 secondaryScale（iOS 17+ 才有）。
+        return PKStrokePoint(location: place, timeOffset: time, size: size, opacity: opacity, force: force, azimuth: azimuth, altitude: altitude)
     }
 }

@@ -28,8 +28,8 @@ struct TabStrip: View {
     let closeOthers: (UUID) -> Void
     /// Moves a tab's notebook into a pane beside the first. Nil when the window has no room for one, or has one already.
     let openBeside: ((UUID) -> Void)?
-    @Environment(EditorWindow.self) private var window
-    @Environment(LibraryStore.self) private var store
+    @Environment(\.editorWindow) private var window
+    @Environment(\.libraryStore) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query(filter:  { $0.deletedAt == nil }) private var records: [NotebookRecord]
     @Namespace private var thumb

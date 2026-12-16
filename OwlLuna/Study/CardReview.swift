@@ -8,8 +8,8 @@ struct CardReview: View {
     /// Opens the page a card was made on, once this has closed.
     var openPage: ((UUID, UUID) -> Void)?
 
-    @Environment(FlashcardLibrary.self) private var library
-    @Environment(LibraryStore.self) private var store
+    @Environment(\.flashcardLibrary) private var library
+    @Environment(\.libraryStore) private var store
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize

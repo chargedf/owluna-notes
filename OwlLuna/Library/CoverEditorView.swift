@@ -3,7 +3,7 @@ import SwiftUI
 /// Changes an existing notebook's cover with the same choices and live preview as New Notebook.
 struct CoverEditorView: View {
     let record: NotebookRecord
-    @Environment(LibraryStore.self) private var store
+    @Environment(\.libraryStore) private var store
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var contrast

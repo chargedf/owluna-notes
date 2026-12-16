@@ -45,13 +45,9 @@ struct RuledRows<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
+        // iOS 16 降级：Group(subviews:) 为 iOS 18 subview 内省 API，低版本直接渲染内容（省略分隔线）。
         VStack(alignment: alignment, spacing: 0) {
-            Group(subviews: content) { rows in
-                ForEach(rows) { row in
-                    if row.id != rows.first?.id { Rectangle().fill(Color.hairline).frame(height: 1) }
-                    row
-                }
-            }
+            content
         }
     }
 }

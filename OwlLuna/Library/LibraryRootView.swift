@@ -13,7 +13,7 @@ struct OpenNotebook: Identifiable, Hashable {
 }
 
 struct LibraryRootView: View {
-    @Environment(LibraryStore.self) private var store
+    @Environment(\.libraryStore) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query(sort: \FolderRecord.sortIndex) private var folders: [FolderRecord]
     @State private var scope: LibraryScope? = .all
@@ -22,8 +22,8 @@ struct LibraryRootView: View {
     @State private var creating = false
     @State private var quickNoteError: String?
     @State private var creatingQuickNote = false
-    @Environment(AppModel.self) private var app
-    @Environment(LaunchCurtain.self) private var curtain: LaunchCurtain?
+    @Environment(\.appModel) private var app
+    @Environment(\.launchCurtainOpt) private var curtain: LaunchCurtain?
     @State private var sceneID: String?
     @State private var changes = LibraryChangeCenter()
     @State private var openingToday = false
@@ -94,7 +94,7 @@ struct LibraryRootView: View {
                         LibrarySidebar(scope: $scope, showingSettings: Binding(get: { false }, set: { if $0 { openSettingsFromShelves() } }),
                                        hideSidebar: { showingShelves = false })
                     }
-                    .environment(changes)
+                    .environment(\.libraryChangeCenter, changes)
                     .presentationCornerRadius(Radius.sheet)
                     .appModels()
                 }
@@ -153,8 +153,8 @@ struct LibraryRootView: View {
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rootWidth = $0 }
             .tint(Color.accentColor)
-            .environment(changes)
-            .environment(shelfRequests)
+            .environment(\.libraryChangeCenter, changes)
+            .environment(\.shelfRequests, shelfRequests).environment(\.shelfRequestsOpt, shelfRequests)
             .accessibilityHidden(editorCoversLibrary)
             .disabled(editorCoversLibrary)
             .onChange(of: strip) { new in turning = stripWasSet && new == nil; stripWasSet = (new != nil) }
@@ -166,7 +166,7 @@ struct LibraryRootView: View {
 
             if !usesZoom, let open {
                 EditorPanes(primary: open, sceneID: sceneID) { self.open = nil }
-                    .environment(window)
+                    .environment(\.editorWindow, window).environment(\.editorWindowOpt, window)
                     .environment(\.verticalBar, verticalBar)
                     .id(open.id)
                     .accessibilityAddTraits(.isModal)
@@ -179,7 +179,7 @@ struct LibraryRootView: View {
                       edge: open == nil ? .bottom : .top)
         .editorCover($open, enabled: usesZoom, window: window) { item in
             EditorPanes(primary: item, sceneID: sceneID) { open = nil }
-                .environment(window)
+                .environment(\.editorWindow, window).environment(\.editorWindowOpt, window)
                 .appModels(app)
                 .risesIntoTitlebar()
                 .environment(\.verticalBar, verticalBar)

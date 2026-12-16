@@ -37,9 +37,9 @@ struct ThumbIndex: View {
     let onWhiteboard: () -> Void
     let onShelves: () -> Void
     let onSettings: () -> Void
-    @Environment(LibraryStore.self) private var store
-    @Environment(ShelfRequests.self) private var requests
-    @Environment(LibraryChangeCenter.self) private var changes
+    @Environment(\.libraryStore) private var store
+    @Environment(\.shelfRequests) private var requests
+    @Environment(\.libraryChangeCenter) private var changes
     @Environment(\.undoManager) private var undoManager
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query(sort: \FolderRecord.sortIndex) private var folders: [FolderRecord]
