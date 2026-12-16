@@ -129,3 +129,27 @@ ContentView()
 5. 折叠屏适配贯穿始终，随真机调整阈值。
 
 每接一个模块后重新跑一次 Actions 构建，确保仍能产出 IPA，避免一次性集成过多导致定位困难。
+
+---
+
+## 附：iOS 16.6 深度降级说明（本仓库已应用）
+
+基座原生要求 iOS 18 / SwiftData / @Observable。为兼容 iOS 16.6，已在源码层完成以下降级：
+
+1. **SwiftData → 纯 Foundation 兼容层**（`OwlLuna/Compat/SwiftDataCompat.swift`）
+   - 用内存数组实现 `ModelContainer / ModelContext / FetchDescriptor / SortDescriptor / @Query`。
+   - 索引是「可从磁盘 manifest 重建的缓存」，故 `LibraryIndex.makeContainer` 每次返回新容器并由启动流程全量重建，不做磁盘持久化。
+   - 全工程删除 `import SwiftData`、`#Predicate`、`@Model` 等宏；模型类改为遵循 `PersistentModel` 的普通 final class。
+   - 反向关系 `folder.notebooks` 不再自动维护，删除文件夹处改为从索引按 `folder.id` 派生。
+
+2. **@Observable → ObservableObject**
+   - 25 个类改为 `ObservableObject`，存储属性加 `@Published`（`@ObservationIgnored` 的保持普通），`@Bindable` → `@ObservedObject`。
+   - 已知限制：视图仍以 `@Environment(X.self)` 持有，改为 ObservableObject 后不自动订阅刷新；要完整响应式需改为 `@EnvironmentObject` + `.environmentObject()`（不影响编译安装）。
+
+3. **iOS 17 API**
+   - `onChange(of:initial:)` → iOS 16 单参数 `onChange(of:)`；依赖旧值的 3 处用 `@State` 保存前值。
+   - Widget 移除 iOS 18 的 Control Widget，`containerBackground(for:)`/`widgetAccentedRenderingMode` 替换为 iOS 16 写法。
+
+4. **构建**：部署目标 `IPHONEOS_DEPLOYMENT_TARGET=16.6`；流水线使用 runner 预装 Xcode（26.x），无需 Xcode 27。
+
+验证方式：push 触发 `.github/workflows/build-unsigned-ipa.yml`，在 Actions 的 Artifacts 下载未签名 IPA，自签安装。

@@ -16,15 +16,16 @@ permissions:
 jobs:
   build:
     name: Unsigned IPA (macOS runner)
-    # GitHub 托管的标准 macOS 虚拟机。
-    runs-on: macos-26
+    # GitHub 托管的标准 macOS 虚拟机（macos-15 为有效托管标签，预装 Xcode 16.x，
+    # 完全支持 Swift 6 + iOS 16.6 目标；macos-26 非标准标签会导致永久排队）。
+    runs-on: macos-15
     timeout-minutes: 90
 
     steps:
       - uses: actions/checkout@v4
 
       # 深度降级后最低目标为 iOS 16.6，已移除 iOS 17+ 的 SwiftData/Observation 依赖，
-      # 使用 runner 上预装的最高 Xcode（26.x 足够编译 Swift 6 + iOS 16.6）即可。
+      # 使用 runner 上预装的最高 Xcode（16.x 即可编译 Swift 6 + iOS 16.6）。
       - name: Select Xcode
         run: |
           set -o pipefail
