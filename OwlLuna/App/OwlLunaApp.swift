@@ -82,6 +82,14 @@ struct OwlLunaRoot: View {
             let enabled = LaunchAnimation.isEnabled
             app.takeControlAction()
             curtain.isUp = enabled && app.phase != .ready && !opensSomething
+            // Launch watchdog: on some devices the index scan/migration can stall and `start()` never
+            // returns, leaving the animated splash on screen forever. If the app is still .starting
+            // after 10 seconds, force it ready so the curtain lifts and the library is usable.
+            let watchdog = Task { @MainActor in
+                try? await Task.sleep(for: .seconds(10))
+                guard !Task.isCancelled else { return }
+                app.forceReady()
+            }
             #if DEBUG
             if LaunchOptions.arguments.contains("-framePacing") { FramePacingWindow.install() }
             AnimationProbe.install()
@@ -89,6 +97,7 @@ struct OwlLunaRoot: View {
             #endif
             BenchProbes.phase("startBegins")
             await app.start()
+            watchdog.cancel()
             BenchProbes.shownSomething()
             app.takeControlAction()
             await WidgetBridge.update(app)

@@ -148,6 +148,13 @@ final class AppModel: ObservableObject {
         signposter.endInterval("Launch", interval)
     }
 
+    /// Launch watchdog: if the index scan stalls on a device (a damaged package, a slow SwiftData
+    /// migration, a detached task that never returns), the splash would otherwise stay up forever.
+    /// Forces the app past .starting so the curtain lifts and the library becomes usable.
+    func forceReady() {
+        if phase != .ready { phase = .ready }
+    }
+
     func flushOpenDocuments() {
         let documents = DocumentRegistry.shared.openDocuments.filter(\.hasUnsavedChanges)
         guard !documents.isEmpty || sync.hasWaitingSends else { return }
