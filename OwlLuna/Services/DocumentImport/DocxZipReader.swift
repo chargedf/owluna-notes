@@ -104,8 +104,8 @@ struct DocxZipReader {
         guard compression_stream_init(stream, COMPRESSION_STREAM_DECODE, COMPRESSION_ZLIB) != COMPRESSION_STATUS_ERROR else {
             throw DocxZipError.badZip
         }
-        stream.pointee.dest_ptr = dest
-        stream.pointee.dest_size = bufferSize
+        stream.pointee.dst_ptr = dest
+        stream.pointee.dst_size = bufferSize
 
         var output = Data()
         var status = COMPRESSION_STATUS_OK
@@ -115,11 +115,11 @@ struct DocxZipReader {
             stream.pointee.src_size = data.count
             repeat {
                 status = compression_stream_process(stream, 0)
-                let produced = bufferSize - stream.pointee.dest_size
+                let produced = bufferSize - stream.pointee.dst_size
                 if produced > 0 {
                     output.append(dest, count: produced)
-                    stream.pointee.dest_ptr = dest
-                    stream.pointee.dest_size = bufferSize
+                    stream.pointee.dst_ptr = dest
+                    stream.pointee.dst_size = bufferSize
                 }
             } while status == COMPRESSION_STATUS_OK && stream.pointee.src_size > 0
         }
