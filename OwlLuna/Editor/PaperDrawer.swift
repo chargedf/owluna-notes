@@ -114,7 +114,7 @@ struct PaperDrawer: View {
 
     private var controls: some View {
         VStack(alignment: .leading, spacing: Space.x4) {
-            PaperColorChips(selection: Binding(get: { selectedColor }, set: pickColor))
+            PaperColorChips(selection: Binding(get: { selectedColor }, set: { color in pickColor(color) }))
                 .disabled(keepsOwnColours)
                 .opacity(keepsOwnColours ? 0.45 : 1)
             if keepsOwnColours {
