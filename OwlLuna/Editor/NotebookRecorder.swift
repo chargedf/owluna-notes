@@ -250,7 +250,6 @@ final class NotebookRecorder: NSObject, ObservableObject {
     }
 
     /// A player wakes the audio session itself as it gets ready to play, so that is done off the main thread too.
-    @concurrent
     private nonisolated static func readyPlayer(for url: URL) async throws -> AVAudioPlayer {
         let player = try AVAudioPlayer(contentsOf: url)
         // A player only takes a rate if it was asked to before getting ready.

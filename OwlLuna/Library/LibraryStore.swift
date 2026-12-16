@@ -111,7 +111,7 @@ final class LibraryStore: ObservableObject {
 
     /// The same for any library, on whichever actor calls it.
     @discardableResult
-    nonisolated(nonsending) static func assemble(_ id: UUID, in root: StorageRoot,
+    static func assemble(_ id: UUID, in root: StorageRoot,
                                                  _ build: (NotebookPackage) async throws -> NotebookManifest) async throws -> NotebookManifest {
         let fileManager = FileManager.default
         let staging = StorageRoot(url: root.staging(id))

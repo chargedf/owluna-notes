@@ -425,7 +425,6 @@ actor NotebookPackage {
     // MARK: Recordings
 
     /// The entry timed from its finished audio, or nil and the file removed when nothing playable was written, unless `keepingUnreadable` and something was.
-    @concurrent
     nonisolated func finishRecording(_ entry: RecordingEntry, keepingUnreadable: Bool = false) async -> RecordingEntry? {
         let url = assetURL(entry.file)
         var finished = entry
@@ -442,7 +441,6 @@ actor NotebookPackage {
     }
 
     /// This device's cut-off recordings join the list, dated so the change syncs; another device's are left alone, as it may still be recording.
-    @concurrent
     nonisolated func adoptUnfinishedRecordings(_ load: ManifestLoad) async -> ManifestLoad {
         guard !load.manifest.unfinishedRecordings.isEmpty, !load.isReadOnly else { return load }
         let device = root.deviceID
