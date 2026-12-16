@@ -79,6 +79,7 @@ struct OwlLunaSettingsView: View {
                 searchSection
                 syncSection
                 backupSection
+                NASBackupSection(store: store)
                 aboutSection
             }
             .settingsPage("Settings")

@@ -72,17 +72,10 @@ struct DocumentImportService: Sendable {
     }
 
     /// 从 docx(zip) 中抽取 word/document.xml 的纯文本。
-    /// 用 ZIPFoundation（MIT）解压：在集成时把该依赖加入工程 Package.swift / SPM。
+    /// 用系统 Compression framework 的轻量读取器，零第三方依赖，兼容 iOS 16.6。
     private func extractDocxText(url: URL) throws -> String {
-        // 若已引入 ZIPFoundation：
-        //   let fm = FileManager.default
-        //   let dest = fm.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
-        //   try FileManager.default.createDirectory(at: dest, withIntermediateDirectories: true)
-        //   try Zip.unzipFile(url, destination: dest, overwrite: true, password: nil)
-        //   let xml = try Data(contentsOf: dest.appending(path: "word/document.xml"))
-        //   return DocxTextParser.parse(xml: xml)
-        // 未引入依赖时返回空串，docxToPDF 会给出友好提示。
-        return ""
+        let xml = try DocxZipReader.read("word/document.xml", in: url)
+        return DocxTextParser.parse(xml: xml)
     }
 }
 

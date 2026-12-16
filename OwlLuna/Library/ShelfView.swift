@@ -52,6 +52,7 @@ struct ShelfView: View {
     @State private var isSelecting = false
     @State private var selection: Set<UUID> = []
     @State private var importingPDF = false
+    @State private var importingDocument = false
     @State private var pdfImport: PDFImportRun?
     /// What is being dragged over the shelf, when the shelf would take it.
     @State private var dropping: ShelfDrop.Kind?
@@ -244,6 +245,9 @@ struct ShelfView: View {
         .modifier(HiddenBar(hidden: inStrip))
         .fileImporter(isPresented: $importingPDF, allowedContentTypes: [.pdf], allowsMultipleSelection: true) { result in
             importPDFs(result)
+        }
+        .fileImporter(isPresented: $importingDocument, allowedContentTypes: Self.documentTypes, allowsMultipleSelection: true) { result in
+            importDocuments(result)
         }
         .fullScreenCover(isPresented: $scanning) {
             DocumentScanner { images in
@@ -950,6 +954,7 @@ struct ShelfView: View {
                     Button { onWhiteboard() } label: { Label("Whiteboard", systemImage: "scribble.variable") }
                         .accessibilityIdentifier("library.new.board")
                     Button { importingPDF = true } label: { Label("Import PDF…", systemImage: "doc.richtext") }
+                    Button { importingDocument = true } label: { Label("Import Document…", systemImage: "doc.badge.plus") }
                     if DocumentScan.isAvailable {
                         Button(action: startScan) { Label("Scan Documents…", systemImage: "doc.viewfinder") }
                     }
@@ -1208,6 +1213,45 @@ struct ShelfView: View {
             }
         } catch {
             errorMessage = error.localizedDescription
+        }
+    }
+
+    /// 文档导入支持的类型：PDF 直接导入，docx/txt/ceb 先转 PDF 再走同一流程。
+    static var documentTypes: [UTType] {
+        var types: [UTType] = [.pdf, .plainText]
+        for id in ["org.openxmlformats.wordprocessingml.document", "com.microsoft.word.doc", "com.founder.ceb", "public.data"] {
+            if let t = UTType(id) { types.append(t) }
+        }
+        return types
+    }
+
+    /// 把选中的文档（docx/txt/ceb/pdf）转成 PDF 后交给现有 PDF 导入流程，统一用笔批注。
+    private func importDocuments(_ result: Result<[URL], Error>) {
+        Task {
+            do {
+                let urls = try result.get()
+                guard !urls.isEmpty else { return }
+                let converter = DocumentImportService()
+                var pdfURLs: [URL] = []
+                for url in urls {
+                    let scoped = url.startAccessingSecurityScopedResource()
+                    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                    do {
+                        let pdf = try await converter.toPDF(url: url)
+                        pdfURLs.append(pdf)
+                    } catch {
+                        // 单个文档转换失败（如加密 ceb）不阻断其余导入。
+                        continue
+                    }
+                }
+                guard !pdfURLs.isEmpty else {
+                    errorMessage = "文档转换失败，请确认文件未加密或改用 PDF。"
+                    return
+                }
+                importPDFs(.success(pdfURLs))
+            } catch {
+                errorMessage = error.localizedDescription
+            }
         }
     }
 }
