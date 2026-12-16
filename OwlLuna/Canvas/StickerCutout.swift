@@ -16,7 +16,8 @@ enum StickerCutout {
     }
 
     static let longSide: CGFloat = 900
-    private static let context = CIContext()
+    // CIContext 是线程安全的；Swift 6.1 严格并发下需显式标注以用于静态存储。
+    private static nonisolated(unsafe) let context = CIContext()
 
     /// The photo's subject as a PNG. Throws `noSubject` when there is nothing to lift, or where Vision can't run.
     static func sticker(from photo: UIImage) throws -> Data {

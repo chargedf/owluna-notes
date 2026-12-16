@@ -145,7 +145,7 @@ struct BarIconButtonStyle: ButtonStyle {
         let configuration: Configuration
         let spread: Bool
         @Environment(\.isEnabled) private var isEnabled
-        @Environment(\.accessibilityShowBorders) private var showBorders
+        @Environment(\.accessibilityShowBorders) private var showBorders: Bool
 
         var body: some View {
             configuration.label

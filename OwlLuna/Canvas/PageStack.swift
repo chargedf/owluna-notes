@@ -1420,14 +1420,23 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
     }
 
     /// Undoing the selection a held loop started goes back to writing, and redoing it selects again.
+    /// Swift 6.1 treats registerUndo's closure as @Sendable; undo callbacks run on the main thread,
+    /// so we re-enter the main actor explicitly inside them.
     private func registerSelection(inside outline: [CGPoint], from mode: EditorMode) {
-        document.undoManager.registerUndo(withTarget: document) { [weak self] document in
-            guard let self else { return }
-            if session.mode == .selecting { session.enter(mode) }
-            document.undoManager.registerUndo(withTarget: document) { [weak self] _ in
-                guard let self else { return }
-                session.selectInk(inside: outline)
-                if session.mode == .selecting { registerSelection(inside: outline, from: mode) }
+        nonisolated(unsafe) let undo = document.undoManager
+        nonisolated(unsafe) let doc = document
+        nonisolated(unsafe) let weakSelf = self
+        undo.registerUndo(withTarget: doc) { target in
+            MainActor.assumeIsolated {
+                guard let self = weakSelf else { return }
+                if self.session.mode == .selecting { self.session.enter(mode) }
+                target.undoManager.registerUndo(withTarget: target) { _ in
+                    MainActor.assumeIsolated {
+                        guard let self = weakSelf else { return }
+                        self.session.selectInk(inside: outline)
+                        if self.session.mode == .selecting { self.registerSelection(inside: outline, from: mode) }
+                    }
+                }
             }
         }
     }

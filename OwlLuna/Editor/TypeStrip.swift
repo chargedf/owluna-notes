@@ -341,7 +341,7 @@ private struct WordStyle: ButtonStyle {
     private struct Word: View {
         let configuration: Configuration
         let ruled: Bool
-        @Environment(\.accessibilityShowBorders) private var showBorders
+        @Environment(\.accessibilityShowBorders) private var showBorders: Bool
 
         var body: some View {
             let shape = RoundedRectangle.plate

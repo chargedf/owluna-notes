@@ -323,7 +323,7 @@ private struct NewPenButtonStyle: ButtonStyle {
     private struct Icon: View {
         let configuration: Configuration
         let turned: Bool
-        @Environment(\.accessibilityShowBorders) private var showBorders
+        @Environment(\.accessibilityShowBorders) private var showBorders: Bool
 
         /// An empty label waiting for a pen, so it isn't taken for the bar's Add.
         var body: some View {

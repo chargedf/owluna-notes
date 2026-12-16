@@ -112,7 +112,7 @@ struct TrayIconStyle: ButtonStyle {
         let width: CGFloat
         let mustard: Bool
         @Environment(\.isEnabled) private var isEnabled
-        @Environment(\.accessibilityShowBorders) private var showBorders
+        @Environment(\.accessibilityShowBorders) private var showBorders: Bool
 
         var body: some View {
             configuration.label
@@ -129,7 +129,13 @@ struct TrayIconStyle: ButtonStyle {
                         ToolSwatch.shape.fill(Color.well)
                     }
                 }
-                .overlay { if isOn { ToolSwatch.shape.strokeBorder(Color.accentColor, lineWidth: 2) } }
+                .overlay {
+                    if isOn {
+                        ToolSwatch.shape.strokeBorder(Color.accentColor, lineWidth: 2)
+                    } else {
+                        Color.clear
+                    }
+                }
                 .frame(width: width, height: ToolTray.button)
                 .contentShape(Rectangle())
                 .contentShape(.hoverEffect, RoundedRectangle.plate.inset(by: 1))
