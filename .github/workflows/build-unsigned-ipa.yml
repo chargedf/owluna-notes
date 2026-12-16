@@ -114,6 +114,15 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+      - name: Upload dSYM for symbolication
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OwlLuna-dSYM-ios17.0
+          path: ${{ runner.temp }}/OwlLuna.xcarchive/dSYMs/**/*.dSYM
+          if-no-files-found: ignore
+          retention-days: 90
+
       - name: Upload archive log on failure
         if: failure()
         uses: actions/upload-artifact@v4
