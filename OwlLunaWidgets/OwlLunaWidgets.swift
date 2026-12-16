@@ -9,37 +9,14 @@ struct OwlLunaWidgetBundle: WidgetBundle {
         WritingWeekWidget()
         TodayPageWidget()
         QuickNoteWidget()
-        QuickNoteControl()
-        TodayPageControl()
+        // Control Widget（锁屏/控制中心按钮）为 iOS 18+ 功能，
+        // 为满足 iOS 16.6 部署目标已移除 QuickNoteControl / TodayPageControl。
     }
 }
 
 // MARK: Controls
-
-/// A button for Control Center, the Lock Screen or the Action button: a new note, ready to write.
-struct QuickNoteControl: ControlWidget {
-    var body: some ControlWidgetConfiguration {
-        StaticControlConfiguration(kind: "com.owais.OwlLuna.control.quicknote") {
-            ControlWidgetButton(action: QuickNoteControlIntent()) {
-                Label("Quick Note", systemImage: "square.and.pencil")
-            }
-        }
-        .displayName("Quick Note")
-        .description("Starts a new note in OwlLuna, ready to write.")
-    }
-}
-
-struct TodayPageControl: ControlWidget {
-    var body: some ControlWidgetConfiguration {
-        StaticControlConfiguration(kind: "com.owais.OwlLuna.control.today") {
-            ControlWidgetButton(action: TodayPageControlIntent()) {
-                Label("Today's Page", systemImage: "calendar")
-            }
-        }
-        .displayName("Today's Page")
-        .description("Opens today's page in your daily journal.")
-    }
-}
+// QuickNoteControl / TodayPageControl（ControlWidget，iOS 18+）已随 iOS 16.6 降级移除。
+// 对应的 Intent（QuickNoteControlIntent / TodayPageControlIntent）保留不影响编译。
 
 struct OwlLunaEntry: TimelineEntry {
     let date: Date
@@ -111,7 +88,8 @@ struct QuickNoteWidget: Widget {
 private func snapshotWidget<Content: View>(kind: String, name: LocalizedStringKey, description: LocalizedStringKey, families: [WidgetFamily],
                                            content: @escaping (OwlLunaEntry) -> Content) -> some WidgetConfiguration {
     StaticConfiguration(kind: kind, provider: OwlLunaProvider()) { entry in
-        content(entry).containerBackground(Color.widgetPaper, for: .widget)
+        // containerBackground(for:) 为 iOS 17+；iOS 16 用普通 background 替代。
+        content(entry).background(Color.widgetPaper)
     }
     .configurationDisplayName(name)
     .description(description)
@@ -268,7 +246,7 @@ struct WidgetCover: View {
             if redaction.contains(.privacy) {
                 RoundedRectangle(cornerRadius: 3).fill(Color.widgetInk.opacity(0.12))
             } else if let image {
-                Image(uiImage: image).resizable().widgetAccentedRenderingMode(.fullColor)
+                Image(uiImage: image).resizable()
             } else {
                 RoundedRectangle(cornerRadius: 3)
                     .fill(Color(hex: clothHex))
