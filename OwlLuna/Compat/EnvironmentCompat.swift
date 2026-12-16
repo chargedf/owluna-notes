@@ -47,33 +47,48 @@ private struct LaunchCurtainOptKey: EnvironmentKey {
     static let defaultValue: LaunchCurtain? = nil
 }
 
+/// 环境缺失时的安全兜底实例。SwiftUI 会在 `.environment(...)` 生效前预渲染子树，
+/// 若此刻读取非可选环境键会得到 nil；原来的 `self[Key.self]!` 强制解包 nil 会触发
+/// `EXC_BREAKPOINT (SIGTRAP)` / `brk #0x1`（iOS 17 启动即闪退）。
+/// 这里为每个键提供一个共享实例，只在缺失时经 `??` 构造一次（static let 缓存）；
+/// 正常注入路径在 `??` 左侧即短路，完全不触碰兜底，零开销、行为不变。
+private enum EnvFallback {
+    @MainActor static let appModel = AppModel.shared
+    @MainActor static let libraryStore = AppModel.shared.library
+    @MainActor static let writingActivity = AppModel.shared.activity
+    @MainActor static let flashcardLibrary = AppModel.shared.flashcards
+    @MainActor static let editorWindow = EditorWindow()
+    @MainActor static let shelfRequests = ShelfRequests()
+    @MainActor static let libraryChangeCenter = LibraryChangeCenter()
+}
+
 extension EnvironmentValues {
     var appModel: AppModel {
-        get { self[AppModelKey.self]! }
+        get { self[AppModelKey.self] ?? MainActor.assumeIsolated { EnvFallback.appModel } }
         set { self[AppModelKey.self] = newValue }
     }
     var libraryStore: LibraryStore {
-        get { self[LibraryStoreKey.self]! }
+        get { self[LibraryStoreKey.self] ?? MainActor.assumeIsolated { EnvFallback.libraryStore } }
         set { self[LibraryStoreKey.self] = newValue }
     }
     var writingActivity: WritingActivity {
-        get { self[WritingActivityKey.self]! }
+        get { self[WritingActivityKey.self] ?? MainActor.assumeIsolated { EnvFallback.writingActivity } }
         set { self[WritingActivityKey.self] = newValue }
     }
     var flashcardLibrary: FlashcardLibrary {
-        get { self[FlashcardLibraryKey.self]! }
+        get { self[FlashcardLibraryKey.self] ?? MainActor.assumeIsolated { EnvFallback.flashcardLibrary } }
         set { self[FlashcardLibraryKey.self] = newValue }
     }
     var editorWindow: EditorWindow {
-        get { self[EditorWindowKey.self]! }
+        get { self[EditorWindowKey.self] ?? MainActor.assumeIsolated { EnvFallback.editorWindow } }
         set { self[EditorWindowKey.self] = newValue }
     }
     var shelfRequests: ShelfRequests {
-        get { self[ShelfRequestsKey.self]! }
+        get { self[ShelfRequestsKey.self] ?? MainActor.assumeIsolated { EnvFallback.shelfRequests } }
         set { self[ShelfRequestsKey.self] = newValue }
     }
     var libraryChangeCenter: LibraryChangeCenter {
-        get { self[LibraryChangeCenterKey.self]! }
+        get { self[LibraryChangeCenterKey.self] ?? MainActor.assumeIsolated { EnvFallback.libraryChangeCenter } }
         set { self[LibraryChangeCenterKey.self] = newValue }
     }
 
