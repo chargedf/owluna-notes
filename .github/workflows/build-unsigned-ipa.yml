@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 90
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # 固定使用 Xcode 16.4（iOS 18.5 SDK / Swift 6.1）。
       # 不能用 Xcode 26.x：iOS 26 SDK 会把 Swift 运行时硬编码为 /usr/lib/swift/
