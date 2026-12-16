@@ -1,0 +1,370 @@
+# Changelog
+
+All notable changes to OwlLuna are listed here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Each TestFlight build has its own section, such as 1.0.0-build.3 for build 3 of 1.0; the build that goes to the App Store also gets a section with the version alone.
+
+## [Unreleased]
+
+## [1.0.0-build.11] - 2026-12-12
+
+### Added
+
+- Settings › Apple Pencil has Scribble Sensitivity under Scribble to Erase, shown while that switch is on: Stricter, Standard or Easier. Easier erases with a shorter, looser scribble that turns back four times and covers a third of a stroke; Stricter wants seven turns over two thirds of it. Standard is as before. (Issue 71)
+
+### Fixed
+
+- On a small Mac window the editor's title ran under Undo. It now ends in an ellipsis clear of the buttons, and steps aside when not even its chip fits.
+- The page number is back in the middle of the page's ribbon. After Focus Mode, Find or another mode that hides the ribbons, the ribbon could come back shorter, with "of 3" sitting on its notch.
+- On an iPad held upright with the sidebar showing, build 10 opened the library without its search field and put a button in the bar that opened nothing. Hiding the sidebar and showing it again brought the field back and moved Shelf or List into Sort's menu. An iPad's bar is as it was in build 9; an iPhone's keeps build 10's shortening.
+- On an iPhone the actions for selected notebooks could be out of reach. A small iPhone kept Delete behind a "…" button, and at larger text sizes Favourite, Tags, Move, Lock and Export were gone from the bar altogether. An iPhone now shows them on a strip of the app's own at the foot of the screen, with the count above, at every text size and in every language. An iPad's bar is as it was.
+- On the folded iPhone Duo, Select All and Done could push the library off the left edge while selecting, in French at large text for one. Select All is its symbol there when the words don't fit beside the search field.
+- On the folded iPhone Duo, a tap high on the search field, Sort or Select scrolled the library to its top instead of pressing. iOS keeps the top of that screen for its tap that scrolls to the top, so the row now starts just under it. A tap above the row still scrolls the library up, and now stops at the top; it used to go past it and leave a gap.
+- In the library on an iPhone, a tap on the paper just under the search field pressed whatever had scrolled underneath, a notebook or a card. The row of Search, Sort and Select on the folded iPhone Duo did the same. The paper round them now stops a tap.
+- On an iPhone the list's sort tabs broke their names in the middle, "Open-ed" for one, at larger text sizes and in German at the default size. They keep one row while whole names fit, and stand in a column when they don't.
+- With the eraser in hand, white ink on Charcoal vanished and every other colour went almost black, until a pen was picked again. On Kraft and the other coloured papers, and over a PDF or a photo, light ink darkened the same way. Ink now keeps its colour with the eraser in hand, on a page with highlights too.
+- With Even Colour on, a highlight could stay on the page after a finger's eraser had already rubbed out the writing on it. It now goes as the eraser passes.
+- A highlighter's line on Charcoal shows on the page as it does in the page's thumbnail and in an export. It was all but lost in the dark paper.
+- A scanned page could come up with the writing of the page before it drawn over the scan. With One Page at a Time, any page with no ink of its own did the same when turned to from a written page of another size, and so could a page jumped to in the stack. A page now shows only its own ink.
+
+## [1.0.0-build.10] - 2026-12-09
+
+### Added
+
+- Add › Page Before Current adds a page in front of the one you are on, with the same ruling, colour and size, and goes to it. In the page navigator, a page's card has Insert Page Before above Insert Page After. Undo takes the page away.
+- Search finds handwriting that was read a letter or two wrong. When nothing on the shelf has the words exactly, the library looks again for whole words one letter off, or two in longer words, and marks the near word in each page's snippet. Find in Notebook does the same when nothing matches.
+- A shape the lasso holds on its own can be changed by its points. Lasso a line, arrow, rectangle, triangle, circle or ellipse drawn from Shapes or by holding the pen at the end of a stroke, and square tabs stand on its ends, corners or rim in place of the box's handles. Drag a line's end to change its length and direction, a rectangle's corner to resize it (it stays a rectangle, the opposite corner kept), a triangle's corner on its own, or a circle's rim to change its radius. While you drag, a tag shows the length and angle, the size or the radius, in centimetres or inches, and a line's end settles level, upright or at 45° when it comes near. Rectangles, triangles and ellipses keep the knob that turns them. Each drag is one Undo, and VoiceOver can step a tab. Hand-drawn ink, and more than one stroke, keep the box.
+- A notebook, or several, can be saved whole to one file and brought into OwlLuna on another device. Hold a notebook and choose Export as OwlLuna Notebook, or choose Select and then Export › As OwlLuna Notebooks. In the editor it is Export › OwlLuna Notebook…. The file holds every page with its ink, pictures, recordings and flashcards. To bring one in, open it with OwlLuna from Files or AirDrop, or choose Import Notebooks… in the library's New menu. Nothing in the library is replaced: a notebook that differs from the one you have comes in beside it as a copy, and one waiting in Recently Deleted is put back on the shelf.
+- Settings shows how far a backup or a restore has got. Under the Backup rows a line counts the notebooks, such as "Restoring 4 of 8 notebooks", over a row of ticks that fill in as it goes. With a single notebook the row keeps its small busy mark.
+
+### Changed
+
+- A scan, or a PDF of scanned pages, can be searched much sooner after it's added. Each page gets a quick reading first and its careful reading after, as before.
+- The library comes up sooner after a launch, and a notebook opens sooner, most of all the first one after a launch.
+- After a pinch out on a large whiteboard, its ink is drawn sharp straight away. Before, it could stay blank or blurred for a few seconds.
+- A notebook left open when the app closed is ready to write on sooner at the next launch.
+- With notebooks selected in the library, Export as PDFs is now Export, which offers As PDFs and As OwlLuna Notebooks.
+- Backing up a large library takes about half the time. The backup file is a little larger: about 1% for a library of PDFs, recordings and pictures, and up to a third for one of handwriting alone. Backups made by earlier builds restore as before.
+
+### Fixed
+
+- On Chalkboard, and on light paper that Dark Mode shows dark, pen colours are named as they are written there. Ink is written lighter or darker on those pages, so Green wrote light green, Light Green wrote dark green and Light Blue wrote dark blue under the old names. The names now follow the ink: Light Green, Green, Dark Blue, Dark Pink, White for black and Light Brown for brown. A pen's options show its colours as they are written on that page, on the page's colour, as the lasso's Colour card already did. On light paper nothing changes.
+- A stroke taken away just after it was drawn, by Undo or by Snap Highlighter or a straightened shape putting another in its place, could stay drawn on the page until the next stroke. An undone highlight on a PDF page showed again while the pen was down over the same line and went when it lifted.
+- With Even Colour on, highlights no longer lose the grouping that keeps highlights drawn one after another from darkening where they cross once Even Colour is off.
+- After the app was stopped while in use, a window could come back without the notebook it had open. A window now always keeps its own note of what is open.
+- With large accessibility text sizes, holding New in the library opens its menu again. Beside the sidebar on an upright iPad, where New has no chevron, the hold showed only the enlarged "New" label, so Quick Note, Whiteboard, Import PDF and Scan Documents could not be reached there.
+- On an iPhone the library's bar could show one button that opened nothing in place of the layout switch, Sort, Select and New. It happened whenever the four didn't fit: on many iPhones at the default text size, and on every iPhone with larger text or in French, German or Spanish. The bar now shortens itself to fit. Shelf or List moves into Sort's menu as View As, and where the words still don't fit, Select and Select All show as symbols.
+
+## [1.0.0-build.9] - 2026-12-03
+
+### Added
+
+- Pulling past the last page adds a page like it. With pages in a stack, pull up past the foot of the last page: a thread under it fills as you pull, and letting go once it is full adds the page and scrolls to it. One page at a time, swipe past the last page and the edge of the next sheet slides in, in the same paper, with Release on it once letting go would add it. A short pull falls back and adds nothing, and so does a quick flick, so flicking to the end of a notebook doesn't add pages. Undo takes the page away. VoiceOver has Add Page in the last page's actions. The pull is off on a Mac, while presenting, in a notebook that can only be read, and on an open whiteboard.
+
+### Changed
+
+- Switching between notebook tabs keeps each tab where you left it: the same zoom and the same part of the page, a page at Fit Page and an open whiteboard included. Before, a tab came back at the top of its page, fitted to the width. A tab opened at a page from a link or a search still goes to that page. Tabs keep their place across a visit to the library, but not once the app is closed.
+- Add › Page at End, and the Add Page card under the last page on an iPhone, add a page like the last page with paper: same ruling, colour and size, passing over PDF pages and whiteboards. Before, they used the notebook's own paper. When no page has paper, they still do.
+- On an iPhone Duo opened out, the editor is laid out like the folded cover, so the page gets the room the bar and the tray took. Held sideways, back, Undo, Redo, the pens, Eraser, Lasso, Add and More stand in the column down the right under the clock; held upright, they stand in a row in the band across the top. The notebook's title and page number sit over the top of the page, nothing floats over its foot, and the Pages column stays beside it. Record Audio, Recordings, Show Tools and Export are in More, as on the cover.
+- Pens that run on past the end of the rail or the band fade out there instead of being cut off.
+- On an iPhone Duo opened out, the library is laid out like the folded cover too, with no sidebar and no bar at the top. Held sideways, the thumb index stands in the column down the right under the clock: New, the shelves' tabs, then Shelves and Settings. Held upright, the tabs hang from the band across the top, the chosen one in cloth and reaching lower, with New at the start and Shelves and Settings at the end; they scroll sideways when there are many. Turning or folding the phone keeps the shelf you chose, and dropping notebooks on a folder's tab still moves them there.
+- The Whiteboard Guide names each button where it is on the screen it was opened from: the column or the band on an iPhone Duo, More in a narrow pane or on an iPhone held upright, and the bar and the tray elsewhere. Before, it always described the iPad's bar and tray.
+
+### Fixed
+
+- On an iPhone Duo, Ruler, Shapes and Handwriting to Text can be reached from a Tools plate after Lasso in the rail or in the band across the top. Its card has Ruler, Shapes, Handwriting to Text and Zoom Window, then Picture, Text Box, Sticker, Link and Study Tape, and the plate turns mustard while Ruler, Shapes or Handwriting to Text is on. The shapes stand in a column beside the rail, or in a row under the band. Before, these were only shortcuts in the tray, which the Duo doesn't have.
+- Closing a sheet in a notebook, such as the Whiteboard Guide or Pages, and tapping beside it straight away no longer drops you back to the library without saving. If iOS ever closes a notebook some other way, OwlLuna saves it first.
+- On a folded iPhone Duo with a large text size, holding a shelf's tab in the column shows its whole name, as the column's buttons already did, and the word in the search field over the shelf is no longer cut off.
+- On an iPhone Duo opened out, OwlLuna no longer freezes while you scroll between pages, which happened most when zoomed out. iOS 27 shrinks the bar at the top as you scroll, the pages scrolled back to keep their place on the screen, and the bar came back for that, over and over, until OwlLuna stopped answering and could only be closed. The editor's bar now stays as it is.
+- On a folded iPhone Duo, a recording started from More can be stopped from the rail, where a Stop button stands while it runs. Before, the only way to stop it was to leave the notebook.
+- On an iPhone Duo, notices such as "One finger writes" come down under the notebook's title and page number instead of behind them.
+- A shape drawn from the Shapes strip starts exactly where the pen touches the page. Before, it started a little way along the drag, about 10 points, and further the faster you drew. A line or arrow drawn nearly level or upright is now straightened by moving its end, so its start stays where you began, and a rectangle or triangle is drawn starting from the corner you began at.
+- When cropping a picture, the edge you touch is the one that moves, and it stays under your finger or Pencil instead of trailing behind it. Before, a quick drag that began on an edge could leave the crop as it was.
+
+## [1.0.0-build.8] - 2026-11-29
+
+### Added
+
+- A PDF shared to OwlLuna, opened from Files or dropped on its icon can go into a notebook you already have. A card asks where it goes: New Notebook comes first and does what it always did, then the four notebooks you opened last, and Another Notebook… lists the rest with a search. The pages go after the notebook's last page, several PDFs in the order they came, and Open on the slip goes to the first of them. Tap away from the card and nothing is imported. With no notebook yet the PDF becomes one without asking. A PDF dropped on a shelf, and Import PDF, are as before.
+- The editor's ⋯ › View card has System, Light and Dark and a Keep Paper Light row, the same choices as Settings › Appearance, so the look can be changed without leaving a notebook. The pages that are open change at once, paper and ink together. Keep Paper Light is dimmed while the app is light, where paper is light anyway.
+- Change Area in the editor of a flashcard made from study tape opens its page under the crop frame, to choose how much of the page the card shows. Both sides are cut again when you save. It works on cards you already have, while the page and its tape are still there.
+- Finishing a flashcard sitting shows a slip with the cards you studied, how many you knew the first time, and the days of this week you studied. The study days are kept with the writing history, which Settings › Writing History turns off or clears.
+- While a text box is typed in, a strip of its type controls stands on the keyboard: typeface, size (hold − or + to keep going), Bold, Italic, Underline, list, text colour, and More for the whole Text Style card. With a hardware keyboard or on a Mac it stands at the foot of the window, and a narrow pane keeps the most used. Before, these were only behind the Text Style button in the bar over the page.
+- The Text Style card has a size strip: slide the knob, or tap − and +, to set any size from 8 to 200 pt. The four named sizes are marked on it, the size is read out in points beside Size, and a whole slide is one Undo.
+- A text box can be a dashed list, beside bullets, numbers and a checklist.
+- A page, a run of pages or a whole notebook can be exported as SVG, from Export in the editor and Export as SVG in the library, one file a page. Every stroke is a shape of its own, in the order it was written, so a drawing app can select, recolour or move each line. Pen, fineliner and fountain pen are as exact as in a PDF; pencil, highlighter, crayon, watercolour and the calligraphy pen are plain shapes of the same width, colour and strength, without their grain. The paper, pictures, stickers, text boxes, links and study tape go in as pictures, each on its own so it can be moved, and No Paper leaves out the colour and ruling.
+- Ink caught with the lasso can be given another colour and a broader or thinner line. Tap the caught ink: its card has Colour and Width above Cut. Colour opens the pen colours, the highlighter's and Custom Colour, and Width opens a strip that goes from half as broad to three times as broad, with − and + at its ends. The ink changes as you slide. Each stroke keeps its kind of pen and how faint it was, the ink stays caught, and a tap or a whole slide is one Undo. VoiceOver and Switch Control open the card from Colour and Width in the Select Ink bar's actions.
+- The highlighter's options have an Even Colour switch, off at first. With it on, highlights keep one strength where they cross or run over each other instead of getting darker there: each is drawn as a flat shape and a later one covers an earlier one, so two lines from the same highlighter show no crossing at all. Print and pictures under a highlight show through as before, and the erasers, the lasso and Undo work on highlights as they always did. It is one setting for every highlighter and every notebook, and it changes nothing in what is saved. Thumbnails, covers, new flashcards and every export follow it: images, time-lapses, PDFs, where highlights stay shapes, and SVGs. While a stroke is being drawn, a crossing with an older highlight still looks darker until the tip lifts.
+- Several pages can be selected in the page navigator and moved, duplicated, tagged or deleted together. Hold a page, tap Select on its card, then tap the others. The bar counts them and has Select All and Done, and a bar at the foot has Move, Duplicate, Tags… and Delete. Drag any selected page and the rest come with it as one stack with their count on it, or use Move to send them to the start, to the end or after a page whose number you type. They land together in their order and stay selected. Copies go together after the last selected page, Delete asks first, and each action is one Undo. With a keyboard, ⌘A selects every page, Delete asks to delete and ⌘Z undoes.
+- Settings › Apple Pencil, or Drawing where there is no Pencil, has Line Smoothness: a strip with four stops, Sharper, Standard, Rounder and Roundest. Sharper squares the corners of what you write, Rounder and Roundest round them, and loops and curves keep their shape. Standard, where it starts, leaves the line as it always was. A line takes its shape as you lift, and Undo still takes the whole stroke in one step. It shapes the pen and the fineliner, and the fountain pen at Sharper; pencil, crayon, watercolour and the highlighter stay as drawn, and so does ink already on a page. Under the strip is a slip of paper to write on: slide the knob and what you wrote changes to show each stop. A finger writes on the slip only where Draw With lets it write on a page.
+
+### Changed
+
+- A flashcard made from study tape starts with the whole line the tape is on and the lines that run on from it, so a question of several lines is no longer cut off.
+- Studying a card made from study tape, tap the tape and it peels off the clipping, as on the page, instead of the card turning over. Show Answer and Space lift it too, and a second tap puts it back. When an answer shows, VoiceOver goes to the card.
+- A text box has two handles in place of its one knob: a square tab on its corner that resizes the box and its type, and a round knob on a stalk that turns it, like the handles on the lasso's box. A drag down on the tab no longer tilts the box. The bar on its right side still changes the width, the knob still settles on the quarter turns, and VoiceOver steps each handle on its own. Pictures, stickers and tape keep their one knob.
+
+### Fixed
+
+- A text box of one line keeps its size and its type when it is moved, turned or pinched, and its corner handle makes it smaller as well as larger. Before, any touch set small type back to about 19 pt and widened the box, which undid a size chosen in Text Style, and the box could not be made smaller. A drag past the smallest or largest type now stops there with the box's shape kept.
+- The handles of a picture, a sticker, a text box, a link and a strip of tape stay on the page. One whose place is past the page's edge slides along its side of the box to the edge, and a text box's knob stands under the box where the bar over the first page would cover it. Before, a handle past the edge was cut off and could not be touched, so a text box grown as wide as the page could not be resized again.
+- The New menu opens under New after the iPad is turned, or the sidebar is hidden or shown. Before, its card could open in the top-left corner of the screen, over the sidebar, and kept opening there. A menu or panel that is open when its button moves, as when the iPad is turned, now goes with the button.
+- A button whose options or menu are opened with a click of a trackpad or mouse loses its highlight when they close, and keeps its place when you leave OwlLuna and come back. Before, the highlight stayed on the button, and after a visit to the Home Screen the button could be drawn in a corner: a pen at the start of the tool tray with its own slot left empty, the eraser's icon at the top left of the screen, or the notebook's title over the back button. It stayed that way until the tools were hidden and shown again.
+- The launch animation plays through again when OwlLuna opens to the library. Since build 6 its tiles were sent off the moment the library was ready, so they flashed past or never showed.
+
+## [1.0.0-build.7] - 2026-11-17
+
+### Added
+
+- Text boxes set formulas written in LaTeX: `$…$` or `\(…\)` within a line, and `$$…$$` or `\[…\]` set larger, with fractions, roots, sums, integrals, matrices and cases. The box shows the source while you type in it. A formula it can't read stays as typed, prices such as "$5 or $10" are left alone, and `\$` writes a dollar sign. VoiceOver reads a formula as it is said, such as "x squared" or "1 over 2", not as its source.
+- Favourite notebooks stand first on each shelf in All notebooks, folders, tags and smart shelves, in the order chosen, with the rest after them. Search results, Favourites and Recently Deleted are as before.
+- OwlLuna runs on the Mac, on macOS 26 or later. The app's bar is the top of the window, beside the traffic lights, and a right-click opens the menus a held tap opens on the iPad. The pointer draws from the start and the Apple Pencil's settings are left out. Messages and notes say Mac and point to System Settings, in English, French, German and Spanish.
+- Ink the lasso has caught can be resized, stretched and turned. Its box has a tab on each corner that resizes it in proportion, a bar on each side that stretches it one way, and a knob that turns it, settling on the quarter turns. Lines grow and shrink with a resize and keep their thickness in a stretch. The Pencil and a finger both work the handles, each drag is one undo step, and VoiceOver steps them.
+- A PDF that came with a table of contents has a Contents tab in the page navigator. Chapters fold, the one you are in is open and marked, and a tap goes to its page. Before, the contents were a flat list at the foot of the Outline tab.
+- The eraser has a Highlighter Only switch. With it on, the eraser takes highlighter, whole strokes or part of one, and leaves the writing under it.
+- Hold a finger on bare paper to paste a picture you copied, such as a screenshot. A card offers Paste Here, where you held, or the picture as a page of its own before or after that page. Copied ink pastes the same way. iPadOS asks to allow the paste when the picture was copied in another app. Before, a copied picture could only be pasted with ⌘V from a keyboard.
+- Tap the page with two fingers to undo and with three to redo. Settings › Finger Gestures gives each another action, such as the eraser or the tool palette, or turns it off, and adds a one-finger double-tap on bare paper for when only the Pencil draws. A tap while the Pencil writes, or just after it lifts, is left alone. Pencil double-tap and squeeze can redo too.
+
+### Changed
+
+- A favourite notebook now has a red flag with a star sticking out of its pages, in place of the ribbon, which looked like a bookmark. List rows show the flag too.
+- The fineliner can be set twice as fine, down to a hairline half a point wide. Widths under 1 show two decimals.
+- The lasso keeps what it has caught while you scroll and zoom, and carries it to another page. Hold the ink near the top or the foot of the page and the pages scroll under it, or scroll and pinch with your other hand while you hold it. Tap what is caught for a card with Cut, Copy, Duplicate and Delete, and tap bare paper with the lasso to paste there. A tap elsewhere lets the ink go, and ⌘C, ⌘X, ⌘V, Delete and Escape work from a keyboard. Copied ink pastes into Notes and other apps as a drawing, and a drawing copied there pastes here as ink. Turn into Text and Make Flashcard stay in the bar. Before, a pinch lost the selection and ink dragged off its page disappeared.
+- More in the editor is a short list: Find in Notebook, then Page, View, Select, Study, Present and Draw With, each opening its own card. Before, it was one list of about twenty rows.
+- Export has its own button in the editor's bar, sorted into This Page and Whole Notebook. In a narrow pane and on an iPhone it is in More. Before, it was under the notebook's title.
+- The page navigator's Outline tab is now Bookmarks, and lists bookmarked and tagged pages.
+- A tap on the status bar no longer sends a notebook back to its first page. A tap meant for Undo or the title often landed there and lost your place. Settings › Finger Gestures › Tap Status Bar to Scroll to Top turns it back on.
+
+### Fixed
+
+- Highlighter no longer hazes what is under it on light paper. The print of a PDF, a picture or typed text stays as dark under a highlight as it was, on the page as in an exported PDF, and the highlight lies under the pens' ink while it is drawn.
+- Two folders with the same name, such as ones made on two iPads, no longer swap places in the sidebar each time it redraws.
+- Where only the Apple Pencil draws, one finger still scrolls the pages after the lasso has moved some writing. Before, it stopped until the notebook was closed and opened again.
+
+## [1.0.0-build.6] - 2026-11-12
+
+### Added
+
+- Pages can be shown one at a time, turned with a swipe left or right, from ⋯ › Pages › One Page at a Time. Writing, find, select and the zoom window all work as before, and Continuous brings the scrolling stack back. The choice is kept for every notebook.
+- A PDF can be shared to OwlLuna from Files or another app, dragged from Files onto the shelf, or dropped on OwlLuna's icon in the Dock. It comes in as Import PDF does, into the shelf on show, asking for a password if it has one and saying so if it can't be read. The original file is left where it was.
+- Add Notebooks… puts notebooks you already have on a shelf. It is in the shelf's held menu in the sidebar, in New's choices while the shelf is on show, and on the shelf while it is empty. It lists the notebooks not on that shelf, those on no shelf first, and a search narrows them by title, tag or shelf. The ones you tick move together, and Undo puts them back.
+- Move to Shelf, beside Tags… in the editor's ⋯ menu and in a tab's held menu, moves the open notebook onto any shelf or off them all.
+- A notebook dragged over a shelf in the sidebar and held there opens that shelf, so it can be dropped among the notebooks on it. On a folded iPhone Duo a notebook can be dropped on a shelf's tab.
+
+### Changed
+
+- New in the library bar has a chevron beside it that opens its choices with a tap: New Notebook, Quick Note, Whiteboard, Import PDF and Scan Documents. A tap on New still starts a notebook and holding it still opens the same card. On a folded iPhone Duo the chevron sits under New. A bar too narrow for it, as on an iPhone, keeps the plain New button.
+- Spine Colour shows each cloth's colour beside its name, with the shelf's own ticked.
+
+### Fixed
+
+- Backups saved in Files can be selected for restore even when their storage provider reports a generic file type. The contents are checked before anything is added to the library.
+- A palm resting on the page no longer opens PencilKit's Select All and Insert Space menu over handwriting. The menu opens for one fingertip held still, and never for a wide touch, a second finger or the hand holding the Pencil.
+- An empty shelf's two buttons stand one over the other when the screen is too narrow for both names, instead of cutting them short.
+
+## [1.0.0-build.5] - 2026-11-02
+
+### Added
+
+- A password-protected PDF now opens with its password. Import it or insert it and OwlLuna asks for the password, again if it's wrong, or you can skip it. The notebook keeps the PDF without its lock, so it opens, exports and syncs like any other, and the password isn't kept.
+- Importing a large PDF, or several, shows how far it has got at the foot of the shelf.
+- OwlLuna runs on iPhone as well as iPad, with the same library and iCloud sync, so a notebook written on one opens on the other.
+- On iPhone a finger draws and two fingers scroll and zoom, and the first time a finger writes a note says so. Once an Apple Pencil touches the pages, it works as on an iPad: only the Pencil draws, and Settings shows its choices.
+- On iPhone the page sits right under the bar, and Add Page fills the room under the last page. The Continue Writing book spans the screen, and the list's sort tabs close up so no name breaks.
+- On a folded iPhone Duo the library's places are tabs down the right-hand column, with New at the top and Settings at the foot. In the editor the same column holds back, Undo, Redo, the pens, Eraser, Lasso, Add and More, and the title and page count sit over the top of the page.
+- On an iPhone wide enough, such as an unfolded Duo, the pages are listed beside the page.
+- Messages and notes say iPhone on an iPhone, in English, French, German and Spanish.
+
+### Fixed
+
+- Scribble to Erase is now off by default, so drawing over ink does not unexpectedly erase it. It can be turned on in Settings › Apple Pencil; an existing saved choice is kept.
+- Imported files now coordinate with their storage provider before being copied. Unreadable PDFs give a more specific explanation, and a PDF with an unreadable page is refused instead of imported with missing pages.
+- Imported PDF highlights, annotations and filled forms now appear on the page and in exports. Web links and links to imported pages work in the notebook and exported PDFs.
+- Importing several PDFs no longer stops at the first one that fails. The rest still come in, and one notice says which didn't and why.
+- Deleting a folder can now be undone. Undo or ⌘Z brings it back in its place, with its colour and the notebooks and folders it held.
+- Deleting a flashcard from a deck can now be undone. Undo brings it back in its place, with its schedule.
+- With VoiceOver, swiping up or down on a selected picture, sticker or text box's Resize and rotate handle now makes it larger or smaller, in the same shape and on the page, and says its new size. A selected item also has actions to move it, rotate it, and bring it forward or send it back. Each step is one Undo.
+- With a keyboard, the arrow keys nudge a selected item, or ink selected with Select Ink, a point at a time, or ten with Shift. Each press is one Undo, and the arrows still belong to a text box you're typing in. ⌘1, ⌘2 and ⌘3 take up the pen you last used, the eraser and the lasso, and are listed when you hold ⌘.
+- With Reduce Motion on, going to another page, scrolling with the keyboard and Find's jumps cross-fade instead of sliding, and the whiteboard's fade uses the same short cross-fade.
+- With VoiceOver, a flashcard made from study tape or handwriting now says the words in its clipping instead of only "A clipping from the page". On a tape card's question, the words under the tape are said as "blank". Cards made before keep the old words.
+- VoiceOver names a pair of print inks in the app's language, so Spanish says "Verde azulado y Azul riso" rather than "and".
+- The cloth and ink swatches in New Notebook and Change Cover, and the sidebar's arrow that folds a folder, are easier to tap. They look the same.
+- The version line in Settings is one translated phrase, and a notebook tab being dragged has its type's name in French, German and Spanish too.
+
+## [1.0.0-build.4] - 2026-10-28
+
+### Added
+
+- Take Photos: a camera button next to Add opens the camera straight away and keeps it open. Each photo goes onto the page with no step to check it, sized to how far you're zoomed in, and lined up in columns that carry on to a new page when one is full. Resize and rotate them afterwards. The volume buttons take a photo too, and you can pinch to zoom.
+
+### Fixed
+
+- Undo and Redo do nothing while presenting. After typing in a new text box, one Undo takes the box away and Redo brings it back with its words.
+- A notebook you favourite, lock, tag, file or move to Recently Deleted just before opening it now keeps that change. Its first save could undo it.
+- A box or triangle drawn and held round writing now straightens instead of selecting it. A loop that selects can be undone back to ink, and the Select Ink bar's Keep Circle keeps a round one as a circle.
+- A held box or triangle whose end runs on past its start now straightens without a spike at that corner, and a rough loop is less often straightened into a box.
+- Deleting a recording now asks first, and Undo brings it back with its name and transcript.
+- The page no longer jumps to its top when the editor changes size. ⌘F, Select PDF Text and the tabs hiding leave it where it is, turning the iPad or resizing a window keeps what you were looking at in view, and dragging the divider between two notebooks is smoother.
+- Study Them Anyway and Go Through Them All Again no longer send cards months away. A card answered before its day grows only from the days it has waited, so going over a deck again the same evening leaves it where it was.
+- Missing a card on the same day you last answered it no longer counts as forgetting it, so going over a new deck several times doesn't make its waits grow more slowly later.
+- Library search finds every word you type, in any order, even when a line ends between them. Put words in quotes to find them together. A notebook with more matching pages than are shown says how many more.
+- Closing a study guide, changing what it is written from, or choosing Write It Again now stops the writing in progress. A very long notebook's summary is written from 24 pieces spread through it, and the progress bar moves while pages are read.
+- A selected item, its grips and its corner handle now stay under your finger from where it touched down, instead of starting a little behind it.
+- Find in Notebook works like library search: it finds every word you type, in any order, on the same page, and a quoted phrase even when a line ends between its words.
+
+## [1.0.0-build.3] - 2026-10-21
+
+### Added
+
+- Text boxes can use a serif, monospaced or Fraunces typeface, with italic and underline.
+- A text box can be a bulleted, numbered or checklist list. Tick a checklist line on the page.
+- A text box can be highlighted in any of the highlighter's four colours.
+- Crop a picture on the page. Reset Crop brings the whole picture back, and exports keep only the cropped part.
+- Squeeze or stretch a picture from the grip on any side. The corner handle and a pinch still keep its proportions.
+- Shapes in the tool tray (add it from Customise Tools): drag out a line, arrow, circle, rectangle or triangle in the pen's ink.
+- Draw and hold turns a line with a hook or barbs at its tip into an arrow.
+- Settings › Appearance: follow the iPad, or always Light or Dark.
+- Settings › Input › Left-Handed moves the page ribbon, the zoom window's buttons and the panels beside the page to the left.
+- Settings › Recently Deleted: empty it after 7, 30 or 90 days. Each iPad keeps its own setting.
+- Settings › Pen Tray puts the tray back to the pens it started with.
+- Settings › Recordings sets the language transcripts use. Each recording can still pick another.
+- A list view for the library, switched from the library's bar, with sortable columns.
+- The sort menu can reverse the order.
+- Select several notebooks, or Select All, then favourite, tag, move, lock, export as PDFs or delete them together.
+- Drag a notebook from the library into another app as a PDF. Locked notebooks and those in Recently Deleted stay behind.
+- A notebook open on two iPads stays up to date. Writing is sent a few seconds after you stop, and the other iPad shows it in place if it has nothing unsaved. If both were written in, Keep Both saves the older as a conflicted copy straight away.
+- Sync progress: a thread along the library's bar, "Not uploaded yet" under a cover until iCloud has it, and an upload count in Settings.
+- Smart shelves and the tray's pens sync with iCloud. The later change wins.
+- Scanned PDFs, slides saved as pictures, and pictures placed on a page are read for search, Find in Notebook, Spotlight and the study guide. Exported PDFs carry those words as selectable text.
+- Select PDF Text and the snapping highlighter work on scanned PDFs and slides saved as pictures.
+- Paper of your own: Add Paper… in the paper drawer or New Notebook takes the first page of a PDF, or a picture. It is kept under My Paper for every notebook, and syncs and is backed up with your stickers.
+- Export options: pick the pages, keep or drop the paper, and choose Smaller File or Sharper Ink. Image exports ask which pages too.
+- This Page as a PDF, in the editor's Export menu.
+- Exported PDFs are searchable: handwriting and scanned words lie under the ink as selectable text. Searchable Handwriting turns it off.
+- Export a notebook as plain text or Markdown, from the editor or the library.
+
+### Changed
+
+- iCloud sync is no longer experimental. It has been tested on real iCloud, on iPads signed in to one Apple Account.
+- iCloud sync uses less space and data. It downloads only what changed, leaves uploaded pictures, PDFs and recordings in iCloud, compares files by content rather than date, and no longer waits a minute offline before sending.
+- Dark Paper in Dark Mode is now Keep Paper Light, in Settings › Appearance. Exports always keep the page's own colours.
+- The language picked in a recording's transcript is now for that recording only.
+- A notebook made with a newer version of OwlLuna can now go into Recently Deleted and come back out.
+- A notebook deleted for good on another iPad now goes into Recently Deleted here, unless it was in there already.
+- On a Mac, fingers and the pointer draw from the start.
+- A recording carries on when the iPad locks or you switch apps. In a locked notebook it still stops when the iPad locks.
+- At the accessibility text sizes, the shelf becomes a list.
+- Pen, fineliner and fountain pen are exported to PDF as vectors, so they stay sharp and usually take less space.
+
+### Fixed
+
+- iCloud sync no longer deletes many notebooks at once without asking. It holds them back: Keep restores them everywhere, Delete lets them go.
+- Folder changes made on two iPads are settled one at a time, so a rename made offline is no longer lost.
+- A folder list that can't be read, on the iPad or in iCloud, is never written over. The library says folders aren't syncing, and your folders stay as they were.
+- Restoring a backup over a damaged folder list keeps the folders you had.
+- A change made after syncing with an iPad whose clock runs fast now wins, as it should.
+- A notebook reopened at launch, or when you return to the app, takes in writing from another iPad first. If that isn't ready yet, the editor says so and closing keeps both.
+- Typing in a text box while zoomed in now wraps the lines where the page does.
+- In the zoom window, Next Line on Cornell and Checklist paper now moves down by one rule, so writing stays on the lines.
+- Today's events on a journal page are no longer replaced on a new day once you have edited them.
+- A notebook you close no longer stays in memory until the app quits.
+- A recording is kept if OwlLuna quits, crashes or runs out of battery before Stop. It appears the next time the notebook opens.
+- If a recording stops without Stop, the editor says when and why.
+- The first time a finger tries to draw when only the Pencil draws, a notice explains why, with a Let Fingers Draw button.
+- A resting palm or thumb no longer spoils draw and hold.
+- With two notebooks side by side, touching one makes it active, and Pencil double-tap or squeeze reaches only that one.
+- With Appearance set to always Light or Dark, notebooks open at the right page and whiteboards are ready to write on.
+- At the largest text sizes, the library's title is no longer cut off.
+- In Dark Mode, selection grips and crop handles are easy to see.
+- Highlighter in an exported PDF no longer hides the writing and printed words under it.
+- Links in a partial export show the linked page's name instead of "Missing page", and bookmarks keep their page numbers.
+- Ink added while a page opens (a shape or an undo) no longer stays half drawn or gets dropped when the iPad is short of memory.
+
+## [1.0.0-build.2] - 2026-10-15
+
+The first build for TestFlight testers. No accounts, no ads and no tracking.
+
+### Added
+
+#### Writing
+
+- Apple Pencil handwriting with palm rejection, pressure and tilt.
+- A tool tray with up to eight pens: pen, fineliner, fountain pen, calligraphy pen (iPadOS 26), pencil, highlighter, crayon and watercolour, each with its own colour, width and opacity. An eraser, a lasso and the shortcuts you choose sit beside them.
+- Draw and hold: rest the pen at the end of a line or shape and it straightens.
+- Pencil gestures: scribble over ink to erase it, loop round ink to select it, and choose what double-tap and squeeze do. An ink dish of your pens comes to the Pencil's tip.
+- Select ink across pages and move it to another page.
+- Handwriting to text, read on the iPad: turn selected ink into text, or have it set as type as you write. Translate it with Apple's translator.
+- A zoom window for writing small and neat.
+- Whiteboards: a page with no edges.
+- Pinch to zoom up to 5×, with Fit Width and Fit Page.
+- Undo and redo, including changes to pages.
+- Hardware keyboard shortcuts.
+- Draw with the Pencil only, or with a finger too.
+- Focus mode, which puts the toolbar away.
+- Notebook tabs, and two notebooks side by side in one window.
+
+#### Presenting
+
+- Present one page at a time, with a laser pointer.
+- On a second screen, the audience sees the page while the iPad keeps the controls, your presenter notes, the next page and a timer.
+
+#### Notebooks and paper
+
+- Fourteen paper templates, nine paper colours and four page sizes.
+- Change a page's paper and colour in place.
+- New notebook starters, and Quick Note.
+- A page navigator for jumping to, moving, adding, duplicating and deleting pages.
+- Bookmarks, and links to another page, another notebook or a web address.
+
+#### PDFs and pictures
+
+- Import PDFs and write on them. Select a PDF's text to copy or highlight it, and a highlighter that snaps to a line of text.
+- Insert photos as pages, and scan documents with the camera.
+- Pictures, forty built-in stickers, and stickers of your own cut out of photos.
+- Study tape that hides what is under it until you tap it.
+- Typed text boxes, and today's events from your calendar.
+- Export a notebook as a PDF, its pages as images, or a page as a time-lapse video.
+
+#### Studying
+
+- Flashcards made from study tape, from handwriting or by hand, with spaced repetition.
+- A study guide written by Apple Intelligence on the iPad: the main points and practice questions.
+
+#### Audio
+
+- Record alongside a notebook, and replay the recording with your ink.
+- Transcripts made on the iPad, never on a server.
+
+#### Library
+
+- Cloth, Print and first-page covers.
+- A daily journal, with Today's page and On This Day.
+- A This Week strip and a writing calendar, with no streaks or badges.
+- Locked notebooks, opened with Face ID, Touch ID or the passcode.
+- Folders inside folders, tags, smart shelves, favourites and sorting.
+- Recently Deleted, emptied after 30 days.
+- Search in handwriting, typed text, PDFs, scans and transcripts, Find in Notebook, and Spotlight.
+- iCloud sync between your iPads. This is experimental: it has not yet run against real iCloud.
+- Back up the whole library to one file, and restore it on this or another iPad.
+
+#### Everywhere else
+
+- English, Spanish, French and German. The translations have not yet been checked by native speakers.
+- Home Screen and Lock Screen widgets, Control Center buttons, and Shortcuts and Siri.
+- Runs on iPadOS 18 and later, and on Apple silicon Macs.
+
+### Changed
+
+- The app is now called OwlLuna. Notebooks and backups from before the rename still open.
+
+[Unreleased]: https://github.com/owaisazmal/OwlLuna/compare/v1.0.0-build.11...HEAD
+[1.0.0-build.11]: https://github.com/owaisazmal/OwlLuna/compare/v1.0.0-build.10...v1.0.0-build.11
+[1.0.0-build.10]: https://github.com/owaisazmal/OwlLuna/compare/v1.0.0-build.9...v1.0.0-build.10
+[1.0.0-build.9]: https://github.com/owaisazmal/OwlLuna/compare/v1.0.0-build.8...v1.0.0-build.9
+[1.0.0-build.8]: https://github.com/owaisazmal/OwlLuna/compare/v1.0.0-build.7...v1.0.0-build.8
+[1.0.0-build.7]: https://github.com/owaisazmal/OwlLuna/compare/v1.0.0-build.6...v1.0.0-build.7
+[1.0.0-build.6]: https://github.com/owaisazmal/OwlLuna/compare/v1.0.0-build.5...v1.0.0-build.6
+[1.0.0-build.5]: https://github.com/owaisazmal/OwlLuna/compare/v1.0.0-build.4...v1.0.0-build.5
+[1.0.0-build.4]: https://github.com/owaisazmal/OwlLuna/compare/v1.0.0-build.3...v1.0.0-build.4
+[1.0.0-build.3]: https://github.com/owaisazmal/OwlLuna/compare/v1.0.0-build.2...v1.0.0-build.3
+[1.0.0-build.2]: https://github.com/owaisazmal/OwlLuna/releases/tag/v1.0.0-build.2
