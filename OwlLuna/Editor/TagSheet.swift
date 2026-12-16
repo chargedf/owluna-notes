@@ -40,7 +40,9 @@ struct TagSheet: View {
     @State private var draft = ""
     @State private var loaded = false
     @State private var finished = false
-    @FocusState private var focused: Bool
+    // 用普通 @State 代替 @FocusState：Xcode16.4/Swift5 编译的 .focused($focused)
+    // 在 iOS 17 上经 writable keypath 投射 FocusState.Binding 时会解包 nil 崩溃。
+    @State private var focused: Bool = false
 
     private var suggestions: [String] { library.filter { !Tags.contains(tags, $0) && !Tags.contains(mixed, $0) } }
 
@@ -144,7 +146,6 @@ struct TagSheet: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.done)
-                .focused($focused)
                 .onSubmit {
                     addDraft()
                     focused = true
