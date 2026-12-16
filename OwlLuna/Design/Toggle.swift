@@ -73,7 +73,7 @@ struct OwlLunaToggleStyle: ToggleStyle {
 
         private var knobView: some View {
             let dark = scheme == .dark, increased = contrast == .increased
-            let fill = dark ? (isOn ? Color.onPrimaryCloth : Color.board.mix(with: .ink, by: 0.32)) : Color.board
+            let fill = dark ? (isOn ? Color.onPrimaryCloth : Color.board.opacity(0.68)) : Color.board
             return knob.fill(fill)
                 .overlay {
                     if !increased {

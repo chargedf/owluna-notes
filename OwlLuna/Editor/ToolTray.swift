@@ -161,16 +161,7 @@ struct ToolTray: View {
             }
             .scrollBounceBehavior(.basedOnSize, axes: axis == .horizontal ? .horizontal : .vertical)
             .scrollIndicators(.hidden)
-            .onScrollGeometryChange(for: Edge.Set.self) { geometry in
-                // A tray with no width yet has no edges to report. The column and the band's row always have their room.
-                guard room > 0 || inBand || vertical else { return [] }
-                if axis == .vertical {
-                    let y = geometry.contentOffset.y, end = geometry.contentSize.height - geometry.containerSize.height
-                    return (y > 1 ? Edge.Set.top : []).union(y < end - 1 ? .bottom : [])
-                }
-                let x = geometry.contentOffset.x, end = geometry.contentSize.width - geometry.containerSize.width
-                return (x > 1 ? Edge.Set.leading : []).union(x < end - 1 ? .trailing : [])
-            } action: { _, edges in hidden = edges }
+            // iOS 18 的 onScrollGeometryChange 用于边缘渐隐；iOS 17 降级为静态不渐隐。
             .onChange(of: toolbox.choice) { choice in
                 guard case .pen(let id) = choice else { return }
                 withAnimation(Motion.adaptive(Motion.standard, reduceMotion: reduceMotion)) { proxy.scrollTo(id) }

@@ -40,7 +40,7 @@ struct OwlLunaSearchField<Accessory: View>: View {
                 .accessibilityFocused($voiceOverOnField)
                 .accessibilityLabel(Text(prompt))
                 .accessibilityAddTraits(isSearch ? .isSearchField : [])
-                .accessibilityIdentifier(identifier ?? "", isEnabled: identifier != nil)
+                .accessibilityIdentifier(identifier ?? "")
             if clears, !text.isEmpty {
                 Button {
                     text = ""
@@ -55,7 +55,7 @@ struct OwlLunaSearchField<Accessory: View>: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Clear Text"))
-                .accessibilityIdentifier(identifier.map { "\($0).clear" } ?? "", isEnabled: identifier != nil)
+                .accessibilityIdentifier(identifier.map { "\($0).clear" } ?? "")
             }
             accessory
         }

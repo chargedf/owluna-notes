@@ -65,25 +65,9 @@ struct VerticalBarReader: View {
     var body: some View { WindowReader(read: Self.bar(in:), onChange: onChange) }
 
     static func bar(in window: UIWindow) -> VerticalBar? {
-        #if targetEnvironment(macCatalyst)
+        // iPhone Duo 竖排栏依赖 iOS 27.1 的 UITraitCollection.verticalBarEdge / LayoutRegion.bar，
+        // 这些符号在当前 SDK 中不存在，降级为不启用折叠屏侧栏。
         return nil
-        #else
-        guard #available(iOS 27.1, *) else { return nil }
-        let edge: HorizontalEdge
-        switch window.traitCollection.verticalBarEdge {
-        case .leading: edge = .leading
-        case .trailing: edge = .trailing
-        default: return nil
-        }
-        let onRight = (edge == .trailing) != (window.effectiveUserInterfaceLayoutDirection == .rightToLeft)
-        let width = onRight ? window.safeAreaInsets.right : window.safeAreaInsets.left
-        guard width > 0 else { return nil }
-        // The system's own region for a bar as wide as the column: its insets keep clear of the camera and the corners.
-        let region = window.edgeInsets(for: .bar(onEdge: onRight ? .right : .left, extent: width))
-        let margin = onRight ? region.right : region.left
-        guard width - margin >= ToolTray.button else { return nil }
-        return VerticalBar(edge: edge, width: width, margin: margin, top: region.top, bottom: region.bottom)
-        #endif
     }
 }
 
@@ -94,20 +78,8 @@ struct TopBandReader: View {
     var body: some View { WindowReader(read: Self.band(in:), onChange: onChange) }
 
     static func band(in window: UIWindow) -> TopBand? {
-        #if targetEnvironment(macCatalyst)
+        // iPhone Duo 顶栏同样依赖 iOS 27.1 符号，当前 SDK 不可用，降级为不启用。
         return nil
-        #else
-        let traits = window.traitCollection
-        // Only an iPhone Duo opened out is a phone that is regular both ways; sideways it keeps the column instead.
-        guard #available(iOS 27.1, *), Device.isPhone, traits.horizontalSizeClass == .regular, traits.verticalSizeClass == .regular,
-              traits.verticalBarEdge != .leading, traits.verticalBarEdge != .trailing else { return nil }
-        let height = window.safeAreaInsets.top
-        guard height >= ToolTray.button else { return nil }
-        let region = window.edgeInsets(for: .bar(onEdge: UIRectEdge.top, extent: height))
-        let rightToLeft = window.effectiveUserInterfaceLayoutDirection == .rightToLeft
-        return TopBand(height: height, top: region.top, leading: rightToLeft ? region.right : region.left,
-                       trailing: rightToLeft ? region.left : region.right)
-        #endif
     }
 }
 
@@ -134,11 +106,11 @@ private struct WindowReader<Value: Equatable>: UIViewRepresentable {
         override init(frame: CGRect) {
             super.init(frame: frame)
             var traits: [UITrait] = [UITraitHorizontalSizeClass.self, UITraitVerticalSizeClass.self]
-            #if !targetEnvironment(macCatalyst)
-            if #available(iOS 27.1, *) { traits += UITraitCollection.systemTraitsAffectingVerticalBarEdge }
-            #endif
-            // A turn can move the safe area before the vertical bar's edge changes, so read again when it does.
-            registerForTraitChanges(traits) { (view: ReaderView, _: UITraitCollection) in view.report() }
+            _ = traits
+            // iOS 17+ 可用；折叠屏专属的 systemTraitsAffectingVerticalBarEdge 在当前 SDK 不存在，已省略。
+            if #available(iOS 17.0, *) {
+                registerForTraitChanges(traits) { (view: ReaderView, _: UITraitCollection) in view.report() }
+            }
         }
 
         required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }

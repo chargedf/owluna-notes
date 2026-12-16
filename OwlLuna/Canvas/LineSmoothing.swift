@@ -543,10 +543,6 @@ private extension PKStrokePoint {
     private func made(_ place: CGPoint, _ time: TimeInterval) -> PKStrokePoint {
         var size = size
         if size.width > 0, size.height > 0 { size.height = size.width * ((size.height / size.width * 1000).rounded() + 0.25) / 1000 }
-        if #available(iOS 27.0, *) {
-            return PKStrokePoint(location: place, timeOffset: time, size: size, opacity: opacity, force: force, azimuth: azimuth, altitude: altitude,
-                                 secondaryScale: secondaryScale, threshold: threshold, lateralJitter: lateralJitter)
-        }
         if #available(iOS 26.0, *) {
             return PKStrokePoint(location: place, timeOffset: time, size: size, opacity: opacity, force: force, azimuth: azimuth, altitude: altitude,
                                  secondaryScale: secondaryScale, threshold: threshold)

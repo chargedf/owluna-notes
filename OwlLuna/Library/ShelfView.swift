@@ -286,7 +286,6 @@ struct ShelfView: View {
                 .presentationCornerRadius(Radius.sheet)
                 .appModels()
                 .presentationDetents([.large])
-                .presentationSizing(.page)
         }
         .sheet(item: $tagging) { record in
             TagSheet(subject: record.title.orUntitled, initial: record.tags) { tags in
@@ -459,7 +458,7 @@ struct ShelfView: View {
         }
         .scrollDismissesKeyboard(.immediately)
         .accessibilityIdentifier("library.scroll")
-        .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 56 } action: { showsBarTitle = $1 }
+        // iOS 18 的 onScrollGeometryChange 用于滚动时显示标题；iOS 17 降级为静态。
     }
 
     /// Pages whose writing matches the search, above the notebooks.
@@ -1336,11 +1335,6 @@ private struct HiddenBar: ViewModifier {
     let hidden: Bool
 
     func body(content: Content) -> some View {
-        let bar = content.toolbar(hidden ? .hidden : .automatic, for: .navigationBar)
-        if #available(iOS 27.0, *) {
-            bar.toolbarMinimizationBehavior(hidden ? .never : .automatic, for: .navigationBar)
-        } else {
-            bar
-        }
+        content.toolbar(hidden ? .hidden : .automatic, for: .navigationBar)
     }
 }

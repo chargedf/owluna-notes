@@ -14,7 +14,9 @@ import Combine
 // ============================================================================
 
 /// 所有可被索引的记录遵循的标记协议（对应 SwiftData 的 PersistentModel）。
-protocol PersistentModel: AnyObject {}
+/// SwiftData 的 @Model 类自动符合 Identifiable（id 为 PersistentIdentifier）；
+/// 这里所有记录类都用 UUID 作 id，因此把 Identifiable 的 ID 固定为 UUID。
+protocol PersistentModel: AnyObject, Identifiable where ID == UUID {}
 
 /// 轻量排序描述符（对应 SwiftData/Foundation 的 SortDescriptor）。
 /// 自己实现以避免依赖 iOS 17 的 Foundation.SortDescriptor 细节。

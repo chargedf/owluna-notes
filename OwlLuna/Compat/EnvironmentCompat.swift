@@ -1,32 +1,35 @@
 import SwiftUI
 
-// iOS 16 兼容层：OwlLuna 原项目用 `@Environment(SomeClass.self)`（iOS 17 Observation 注入）。
-// 深度降级后这些类都是 ObservableObject，iOS 16 下该写法无法编译。
-// 这里为每种被注入的类提供 EnvironmentKey + subscript（keypath 形式，iOS 13+ 支持），
+// iOS 17 兼容层：OwlLuna 原项目用 `@Environment(SomeClass.self)`（iOS 17 Observation 注入）。
+// 深度降级后这些类都是 ObservableObject，`@Environment(Class.self)` 要求类符合 @Observable，
+// 因此这里提供 EnvironmentKey + subscript（keypath 形式），供改造后的声明使用。
 // 分「非可选」与「可选」两套：可选版保留原 `app?` / `window?` 语义，默认 nil。
+//
+// 注意：非可选 key 用 Optional 存储、读取时 force unwrap。
+// 不能用 `fatalError()` 直接给 @MainActor 类型做 defaultValue（Never 无法转换）。
 
-// MARK: - 非可选注入
+// MARK: - 非可选注入（Optional 存储 + force unwrap 读取）
 
 private struct AppModelKey: EnvironmentKey {
-    static let defaultValue: AppModel = fatalError("AppModel 未注入环境")
+    static let defaultValue: AppModel? = nil
 }
 private struct LibraryStoreKey: EnvironmentKey {
-    static let defaultValue: LibraryStore = fatalError("LibraryStore 未注入环境")
+    static let defaultValue: LibraryStore? = nil
 }
 private struct WritingActivityKey: EnvironmentKey {
-    static let defaultValue: WritingActivity = fatalError("WritingActivity 未注入环境")
+    static let defaultValue: WritingActivity? = nil
 }
 private struct FlashcardLibraryKey: EnvironmentKey {
-    static let defaultValue: FlashcardLibrary = fatalError("FlashcardLibrary 未注入环境")
+    static let defaultValue: FlashcardLibrary? = nil
 }
 private struct EditorWindowKey: EnvironmentKey {
-    static let defaultValue: EditorWindow = fatalError("EditorWindow 未注入环境")
+    static let defaultValue: EditorWindow? = nil
 }
 private struct ShelfRequestsKey: EnvironmentKey {
-    static let defaultValue: ShelfRequests = fatalError("ShelfRequests 未注入环境")
+    static let defaultValue: ShelfRequests? = nil
 }
 private struct LibraryChangeCenterKey: EnvironmentKey {
-    static let defaultValue: LibraryChangeCenter = fatalError("LibraryChangeCenter 未注入环境")
+    static let defaultValue: LibraryChangeCenter? = nil
 }
 
 // MARK: - 可选注入
@@ -46,31 +49,31 @@ private struct LaunchCurtainOptKey: EnvironmentKey {
 
 extension EnvironmentValues {
     var appModel: AppModel {
-        get { self[AppModelKey.self] }
+        get { self[AppModelKey.self]! }
         set { self[AppModelKey.self] = newValue }
     }
     var libraryStore: LibraryStore {
-        get { self[LibraryStoreKey.self] }
+        get { self[LibraryStoreKey.self]! }
         set { self[LibraryStoreKey.self] = newValue }
     }
     var writingActivity: WritingActivity {
-        get { self[WritingActivityKey.self] }
+        get { self[WritingActivityKey.self]! }
         set { self[WritingActivityKey.self] = newValue }
     }
     var flashcardLibrary: FlashcardLibrary {
-        get { self[FlashcardLibraryKey.self] }
+        get { self[FlashcardLibraryKey.self]! }
         set { self[FlashcardLibraryKey.self] = newValue }
     }
     var editorWindow: EditorWindow {
-        get { self[EditorWindowKey.self] }
+        get { self[EditorWindowKey.self]! }
         set { self[EditorWindowKey.self] = newValue }
     }
     var shelfRequests: ShelfRequests {
-        get { self[ShelfRequestsKey.self] }
+        get { self[ShelfRequestsKey.self]! }
         set { self[ShelfRequestsKey.self] = newValue }
     }
     var libraryChangeCenter: LibraryChangeCenter {
-        get { self[LibraryChangeCenterKey.self] }
+        get { self[LibraryChangeCenterKey.self]! }
         set { self[LibraryChangeCenterKey.self] = newValue }
     }
 

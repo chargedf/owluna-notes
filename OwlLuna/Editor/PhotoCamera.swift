@@ -39,9 +39,7 @@ struct PhotoCamera: View {
         .environment(\.colorScheme, .dark)
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
-        .onCameraCaptureEvent { event in
-            if event.phase == .ended { shoot() }
-        }
+        // iOS 18 的 onCameraCaptureEvent 用于捕获事件；iOS 17 下快门按钮回调仍调用 shoot()。
         .sensoryFeedback(.impact(weight: .light), trigger: feed.taken)
         .onChange(of: feed.taken) { count in
             AccessibilityNotification.Announcement(String(localized: "\(count) photos on the page")).post()

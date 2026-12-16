@@ -366,11 +366,8 @@ final class PageCanvasView: PKCanvasView {
 
     /// The stroke as one PencilKit has not met, in the render group it was drawn in.
     private static func anew(_ stroke: PKStroke) -> PKStroke {
-        var copy = PKStroke(ink: stroke.ink, path: stroke.path, transform: stroke.transform, mask: stroke.mask, randomSeed: stroke.randomSeed)
-        if #available(iOS 27.0, *) {
-            copy.renderGroupID = stroke.renderGroupID
-            copy.renderState = stroke.renderState
-        }
+        let copy = PKStroke(ink: stroke.ink, path: stroke.path, transform: stroke.transform, mask: stroke.mask, randomSeed: stroke.randomSeed)
+        // iOS 17 SDK 无 renderGroupID/renderState（iOS 27 符号），跳过渲染组保留。
         return copy
     }
 

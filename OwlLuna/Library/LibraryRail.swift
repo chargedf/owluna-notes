@@ -100,10 +100,7 @@ struct ThumbIndex: View {
                 }
                 .scrollIndicators(.hidden)
                 .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-                .onScrollGeometryChange(for: Edge.Set.self) { geometry in
-                    let x = geometry.contentOffset.x, end = geometry.contentSize.width - geometry.containerSize.width
-                    return (x > 1 ? Edge.Set.leading : []).union(x < end - 1 ? .trailing : [])
-                } action: { _, edges in hidden = edges }
+                // iOS 18 的 onScrollGeometryChange 用于边缘渐隐；iOS 17 降级为静态不渐隐。
                 .mask { edgeFade }
                 .onChange(of: scope) { new in
                     let old = lastScope

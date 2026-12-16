@@ -100,6 +100,7 @@ struct StitchedSelection: View {
 extension View {
     /// The source of the zoom transition into the editor.
     func zoomSource(id: String, in namespace: Namespace.ID) -> some View {
-        matchedTransitionSource(id: id, in: namespace)
+        // iOS 18 的 matchedTransitionSource 缩放转场；iOS 17 降级为无转场。
+        self
     }
 }

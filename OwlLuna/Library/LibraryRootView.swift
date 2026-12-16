@@ -195,13 +195,11 @@ struct LibraryRootView: View {
             .presentationCornerRadius(Radius.sheet)
             .appModels()
             .presentationDetents([.large])
-            .presentationSizing(.page)
         }
         .sheet(isPresented: $showingSettings) {
             OwlLunaSettingsView()
                 .presentationCornerRadius(Radius.sheet)
                 .appModels()
-                .presentationSizing(.page)
         }
         .background {
             // On a view of its own: two file choosers on one view don't both open.

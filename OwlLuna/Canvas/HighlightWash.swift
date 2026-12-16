@@ -35,11 +35,7 @@ enum UnseenInk {
         guard let color = stroke.ink.color.cgColor.copy(alpha: alpha) else { return stroke }
         var copy = stroke
         copy.ink = PKInk(stroke.ink.inkType, color: UIColor(cgColor: color))
-        // A new ink takes the stroke out of its render group, which the strokes drawn with it share as one wet layer.
-        if #available(iOS 27.0, *) {
-            copy.renderGroupID = stroke.renderGroupID
-            copy.renderState = stroke.renderState
-        }
+        // iOS 17 SDK 无 renderGroupID/renderState（iOS 27 符号），跳过渲染组保留。
         return copy
     }
 }

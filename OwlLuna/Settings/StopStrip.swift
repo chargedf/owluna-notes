@@ -101,23 +101,24 @@ private struct StopTrack<Stop: Hashable>: View {
                     .animation(slide == nil && !reduceMotion ? Motion.quick : nil, value: level)
             }
             .contentShape(Rectangle())
-            .gesture(StripHold { location, phase in
-                let knob = x(level)
-                switch phase {
-                case .tap:
-                    choose(nearest(to: location.x, travel: travel))
-                case .began:
-                    slide = (knob, abs(location.x - knob) <= 22 ? location.x - knob : 0)
-                    fallthrough
-                case .moved:
-                    guard let held = slide else { return }
-                    let moved = min(max(location.x - held.grip, StripKnob.width / 2), StripKnob.width / 2 + travel)
-                    slide = (moved, held.grip)
-                    choose(nearest(to: moved, travel: travel))
-                case .ended:
-                    withAnimation(reduceMotion ? nil : Motion.quick) { slide = nil }
-                }
-            })
+            // iOS 17 降级：用原生 DragGesture 替代 iOS 18 的 UIGestureRecognizerRepresentable。
+            .gesture(
+                DragGesture(minimumDistance: 6)
+                    .onChanged { value in
+                        let knob = x(level)
+                        if slide == nil {
+                            slide = (knob, abs(value.startLocation.x - knob) <= 22 ? value.startLocation.x - knob : 0)
+                        }
+                        guard let held = slide else { return }
+                        let moved = min(max(value.location.x - held.grip, StripKnob.width / 2), StripKnob.width / 2 + travel)
+                        slide = (moved, held.grip)
+                        choose(nearest(to: moved, travel: travel))
+                    }
+                    .onEnded { _ in
+                        withAnimation(reduceMotion ? nil : Motion.quick) { slide = nil }
+                    }
+            )
+            .onTapGesture { choose(nearest(to: x(level), travel: travel)) }
             .focusable()
             .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
                 switch press.key {
@@ -173,81 +174,3 @@ private struct StopTrack<Stop: Hashable>: View {
     }
 }
 
-/// A tap, or a slide that starts sideways, on the strip. A slide that starts up or down is left to whatever scrolls.
-private struct StripHold: UIGestureRecognizerRepresentable {
-    enum Phase { case tap, began, moved, ended }
-
-    let changed: (CGPoint, Phase) -> Void
-
-    func makeUIGestureRecognizer(context: Context) -> StripHoldRecognizer { StripHoldRecognizer() }
-
-    func handleUIGestureRecognizerAction(_ recognizer: StripHoldRecognizer, context: Context) {
-        let location = context.converter.localLocation
-        switch recognizer.state {
-        case .began: changed(location, .began)
-        case .changed: changed(location, .moved)
-        case .ended: changed(location, recognizer.isTap ? .tap : .ended)
-        case .cancelled: changed(location, .ended)
-        default: break
-        }
-    }
-}
-
-/// Waits until the touch has moved a few points: across, it is a slide and the page around it must not scroll; up or
-/// down, it gives way. Lifted before that, it is a tap.
-private final class StripHoldRecognizer: UIGestureRecognizer {
-    private(set) var isTap = false
-    private var touch: UITouch?
-    private var start = CGPoint.zero
-    private var last = CGPoint.zero
-
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
-        guard touch == nil, let first = touches.first else {
-            touches.forEach { ignore($0, for: event) }
-            return
-        }
-        touch = first
-        start = first.location(in: nil)
-        last = start
-    }
-
-    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
-        guard let touch, touches.contains(touch) else { return }
-        last = touch.location(in: nil)
-        switch state {
-        case .possible:
-            let dx = last.x - start.x, dy = last.y - start.y
-            guard hypot(dx, dy) >= 6 else { return }
-            state = abs(dx) >= abs(dy) ? .began : .failed
-        case .began, .changed:
-            state = .changed
-        default:
-            break
-        }
-    }
-
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
-        guard let touch, touches.contains(touch) else { return }
-        last = touch.location(in: nil)
-        if state == .possible { isTap = true }
-        state = .ended
-    }
-
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
-        guard let touch, touches.contains(touch) else { return }
-        state = state == .possible ? .failed : .cancelled
-    }
-
-    override func reset() {
-        touch = nil
-        isTap = false
-    }
-
-    override func location(in view: UIView?) -> CGPoint {
-        view?.convert(last, from: nil) ?? last
-    }
-
-    override func shouldBeRequiredToFail(by other: UIGestureRecognizer) -> Bool {
-        other is UIPanGestureRecognizer
-    }
-}

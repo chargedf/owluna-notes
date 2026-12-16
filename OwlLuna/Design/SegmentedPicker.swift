@@ -52,7 +52,7 @@ struct OwlLunaSegmentedPicker<Value: Hashable, Label: View>: View {
                 .matchedGeometryEffect(id: option, in: thumb)
                 .modifier(BarLimit(active: inBar))
                 .accessibilityAddTraits(selected ? .isSelected : [])
-                .accessibilityIdentifier(identifier?(option) ?? "", isEnabled: identifier != nil)
+                .accessibilityIdentifier(identifier?(option) ?? "")
             }
         }
         .background { if options.contains(selection) { thumbView.matchedGeometryEffect(id: selection, in: thumb, isSource: false) } }

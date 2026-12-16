@@ -283,7 +283,7 @@ struct OwlLunaSettingsView: View {
 
     private var historySection: some View {
         SettingsSection("Writing History", note: "OwlLuna keeps a list of the days you wrote and which pages, and the days you studied flashcards and how many. It is not synced, but it is part of every backup you make.") {
-            Toggle("Keep Writing History", isOn: Bindable(activity).isEnabled).settingsRow()
+            Toggle("Keep Writing History", isOn: Binding(get: { activity.isEnabled }, set: { activity.isEnabled = $0 })).settingsRow()
             SettingsActionRow(title: "Clear Writing History…", systemImage: "trash", role: .destructive) { confirmingHistoryClear = true }
                 .disabled(!activity.hasRecord)
                 .notice("Clear your writing history?", isPresented: $confirmingHistoryClear,
@@ -313,7 +313,7 @@ struct OwlLunaSettingsView: View {
             SettingsSection("iCloud", note: Device.isMac
                 ? "Each notebook is copied whole to your private iCloud storage and from there to your other devices, with your folders, smart shelves, stickers and pens. A notebook open here is sent a few seconds after you stop writing, and one open on another device then shows the newer version, unless it has changes of its own. If one was changed on two devices before they could sync, the newer version is kept and the older is saved beside it as a conflicted copy. Writing history is not synced. Turning sync off leaves the copy in iCloud. To remove it, turn sync off on every device, then delete OwlLuna's data in System Settings › your name › iCloud."
                 : "Each notebook is copied whole to your private iCloud storage and from there to your other devices, with your folders, smart shelves, stickers and pens. A notebook open here is sent a few seconds after you stop writing, and one open on another device then shows the newer version, unless it has changes of its own. If one was changed on two devices before they could sync, the newer version is kept and the older is saved beside it as a conflicted copy. Writing history is not synced. Turning sync off leaves the copy in iCloud. To remove it, turn sync off on every device, then delete OwlLuna's data in Settings › your name › iCloud.") {
-                Toggle("Sync with iCloud", isOn: Bindable(sync).isEnabled)
+                Toggle("Sync with iCloud", isOn: Binding(get: { sync.isEnabled }, set: { sync.isEnabled = $0 }))
                     .accessibilityIdentifier("settings.sync.toggle")
                     .settingsRow()
                 if case .unavailable(let reason) = sync.availability {

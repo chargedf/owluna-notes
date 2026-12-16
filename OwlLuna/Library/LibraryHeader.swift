@@ -205,7 +205,6 @@ private struct WritingCalendarPresenter: ViewModifier {
             }
             .presentationCornerRadius(Radius.sheet)
             .appModels()
-            .presentationSizing(.page)
         }
     }
 

@@ -92,7 +92,6 @@ private struct RecordButton: View {
             Button { recorder.stopRecording() } label: {
                 HStack(spacing: Space.x2) {
                     Image(systemName: "stop.fill")
-                        .symbolEffect(.breathe, options: .repeating, isActive: !reduceMotion)
                     if !isCompact {
                         Text(PlaybackScrubber.clock(recorder.elapsed))
                             .monospacedDigit()
@@ -465,7 +464,6 @@ fileprivate struct EditorContent: View {
                 .presentationCornerRadius(Radius.sheet)
                 .appModels()
                 .presentationDetents([.large])
-                .presentationSizing(.page)
         }
         .fileImporter(isPresented: $importingPDF, allowedContentTypes: [.pdf]) { result in
             insertPDF(result, at: session.currentPage + 1)
@@ -1823,14 +1821,9 @@ private struct EditorBar: ViewModifier {
     let shown: Bool
 
     func body(content: Content) -> some View {
-        let bar = content
+        content
             .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar(shown ? .visible : .hidden, for: .navigationBar)
-        if #available(iOS 27.0, *) {
-            bar.toolbarMinimizationBehavior(.never, for: .navigationBar)
-        } else {
-            bar
-        }
     }
 }
 

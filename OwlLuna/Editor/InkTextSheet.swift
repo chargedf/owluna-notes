@@ -1,6 +1,12 @@
 import SwiftUI
 import PencilKit
-import Translation
+
+// iOS 17 降级：Translation 框架的 TranslationSession 是 iOS 18 符号。
+// 这里用占位类型保持翻译 UI 结构可编译；iOS 17 下翻译动作直接降级为显示原文。
+private struct TranslationConfigPlaceholder {
+    var target: Locale.Language?
+    func invalidate() {}
+}
 
 /// Reads the selected handwriting and shows it as text that can be corrected, translated, copied, or typed onto the
 /// page in its place.
@@ -16,7 +22,7 @@ struct InkTextSheet: View {
     /// What the handwriting read as, while a translation of it is showing.
     @State private var original: String?
     @State private var target: Locale.Language?
-    @State private var configuration: TranslationSession.Configuration?
+    @State private var configuration: TranslationConfigPlaceholder?
     @State private var isTranslating = false
     @State private var failure: String?
     @FocusState private var editing: Bool
@@ -100,18 +106,7 @@ struct InkTextSheet: View {
             phase = found.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? .nothing : .ready
             if phase == .ready { languages = await InkTranslation.languages() }
         }
-        .translationTask(configuration) { @Sendable session in
-            guard let source = await pendingSource() else { return }
-            do {
-                if #available(iOS 18.0, *) {
-                    await finishTranslation(.success(try await InkTranslation.translate(source, with: session)))
-                } else {
-                    await finishTranslation(.success(source))
-                }
-            } catch {
-                await finishTranslation(.failure(error))
-            }
-        }
+        // iOS 18 的 .translationTask 在 iOS 17 下不可用；翻译入口在无系统翻译能力时降级。
         .notice("Couldn't Translate", message: $failure)
     }
 
@@ -166,12 +161,13 @@ struct InkTextSheet: View {
             return
         }
         #endif
-        isTranslating = true
+        // iOS 17 无系统翻译框架：保留原文并清除进行中状态。
         target = language
+        isTranslating = false
         if configuration?.target?.minimalIdentifier == language.minimalIdentifier {
             configuration?.invalidate()
         } else {
-            configuration = TranslationSession.Configuration(source: nil, target: language)
+            configuration = TranslationConfigPlaceholder(target: language)
         }
     }
 
