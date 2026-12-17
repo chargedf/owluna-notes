@@ -90,9 +90,7 @@ struct NASBackupSection: View {
         .alert("Restore from NAS", isPresented: Binding(get: { confirmingRestore != nil }, set: { if !$0 { confirmingRestore = nil } })) {
             Button("Cancel", role: .cancel) { confirmingRestore = nil }
             Button("Restore", role: .destructive) {
-                if let file = confirmingRestore {
-                    run { _ = try await makeService().restore(file: file) }
-                }
+                if let file = confirmingRestore { restoreAndReport(file) }
                 confirmingRestore = nil
             }
         } message: {
@@ -121,6 +119,20 @@ struct NASBackupSection: View {
             defer { busy = false }
             do { try await work() }
             catch { message = error.localizedDescription }
+        }
+    }
+
+    /// 恢复完成后把结果摘要显示出来，让"恢复了几本、哪些从最近删除取回"可见。
+    private func restoreAndReport(_ file: WebDAVClient.RemoteFile) {
+        busy = true
+        Task {
+            defer { busy = false }
+            do {
+                let summary = try await makeService().restore(file: file)
+                message = summary.message.isEmpty ? String(localized: "Restore finished.") : summary.message
+            } catch {
+                message = error.localizedDescription
+            }
         }
     }
 

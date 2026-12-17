@@ -337,8 +337,13 @@ enum LibraryBackup {
                 let current = try? await NotebookPackage(root: root, id: id).readManifest().manifest
                 if let current, current.modifiedAt == incoming.modifiedAt, current.pages.map(\.id) == incoming.pages.map(\.id) {
                     let merged = try addCards(from: source, to: root.package(id))
-                    if isFile, current.library.deletedAt != nil {
-                        // The file was opened to have the notebook, so it comes back out of Recently Deleted.
+                    // A delete only changes deletedAt, never modifiedAt, so a notebook deleted after the backup was
+                    // made still looks "the same" by pages and modification date. Bring it back onto the shelf when
+                    // the backup had it out of Recently Deleted: a delete since the backup must not silently win.
+                    // A notebook the backup itself kept in Recently Deleted stays there. A notebooks file is opened
+                    // precisely to get the notebook, so it always comes back out.
+                    let comesBack = current.library.deletedAt != nil && (isFile || incoming.library.deletedAt == nil)
+                    if comesBack {
                         _ = try await NotebookPackage(root: root, id: id).updateLibraryState { state in
                             state.deletedAt = nil
                             state.stampChange(.deleted, at: now)
