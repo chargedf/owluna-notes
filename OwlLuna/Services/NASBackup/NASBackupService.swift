@@ -78,11 +78,13 @@ struct NASBackupSettings: Codable, Sendable {
     // password 不入 Codable，避免明文落到 UserDefaults / iCloud。
     var autoBackup: Bool = false
     var keepCount: Int = 5
+    var allowSelfSigned: Bool = false
 
     func client(password: String) throws -> WebDAVClient {
         guard let url = URL(string: serverURL), url.scheme?.lowercased() == "https" else {
             throw WebDAVClient.WebDAVError.badURL
         }
-        return WebDAVClient(baseURL: url, username: username, password: password)
+        return WebDAVClient(baseURL: url, username: username, password: password,
+                            allowSelfSigned: allowSelfSigned)
     }
 }

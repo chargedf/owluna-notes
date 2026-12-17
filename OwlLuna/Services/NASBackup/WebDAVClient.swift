@@ -9,6 +9,20 @@ struct WebDAVClient: Sendable {
     let baseURL: URL               // 例如 https://nas.example.com/owlluna/backups/
     let username: String
     let password: String
+    /// 为自建 NAS 的自签证书放行。默认 false：走系统证书校验；用户显式开启后，
+    /// 对 serverTrust 质询放行（接受服务器提供的证书链）。Basic 认证等其它质询仍走默认处理。
+    let allowSelfSigned: Bool
+
+    /// 信任自签证书的共享会话（单例，避免反复创建导致 session 泄漏）。
+    /// 只有在 allowSelfSigned 开启时才会被选用，因此不会放宽默认的安全策略。
+    private static let permissiveSession: URLSession = {
+        let delegate = SelfSignedTrustDelegate()
+        return URLSession(configuration: .default, delegate: delegate, delegateQueue: nil)
+    }()
+
+    private var session: URLSession {
+        allowSelfSigned ? Self.permissiveSession : .shared
+    }
 
     enum WebDAVError: LocalizedError {
         case badURL
@@ -47,7 +61,7 @@ struct WebDAVClient: Sendable {
         let cursor = baseURL.deletingLastPathComponent() // 从根开始逐级建
         // 简单可靠做法：对完整路径发 MKCOL；207/201/405 均视为 OK。
         let request = authenticatedRequest(baseURL, method: "MKCOL")
-        let (_, response) = try await URLSession.shared.data(for: request)
+        let (_, response) = try await session.data(for: request)
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
         if code == 401 || code == 403 { throw WebDAVError.unauthorized }
         // 201 创建成功 / 405 已存在 / 207 Multi-Status 都接受；其余交给调用方检查
@@ -67,7 +81,7 @@ struct WebDAVClient: Sendable {
             // URLSession 的 delegate 进度回调需单独实现；这里用简单的分段估算由调用方触发。
             progress(0)
         }
-        let (_, response) = try await URLSession.shared.upload(for: request, from: data)
+        let (_, response) = try await session.upload(for: request, from: data)
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
         if code == 401 || code == 403 { throw WebDAVError.unauthorized }
         guard (200...299).contains(code) else { throw WebDAVError.status(code) }
@@ -84,7 +98,7 @@ struct WebDAVClient: Sendable {
     func listFiles() async throws -> [RemoteFile] {
         let request = authenticatedRequest(baseURL, method: "PROPFIND",
                                            extraHeaders: ["Depth": "1", "Content-Type": "application/xml"])
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await session.data(for: request)
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
         if code == 401 || code == 403 { throw WebDAVError.unauthorized }
         guard [200, 207].contains(code) else { throw WebDAVError.status(code) }
@@ -95,7 +109,7 @@ struct WebDAVClient: Sendable {
     func download(_ fileName: String) async throws -> Data {
         let target = baseURL.appendingPathComponent(fileName)
         let request = authenticatedRequest(target, method: "GET")
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await session.data(for: request)
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
         if code == 401 || code == 403 { throw WebDAVError.unauthorized }
         guard (200...299).contains(code) else { throw WebDAVError.status(code) }
@@ -106,7 +120,7 @@ struct WebDAVClient: Sendable {
     func delete(_ fileName: String) async throws {
         let target = baseURL.appendingPathComponent(fileName)
         let request = authenticatedRequest(target, method: "DELETE")
-        let (_, response) = try await URLSession.shared.data(for: request)
+        let (_, response) = try await session.data(for: request)
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
         if code == 401 || code == 403 { throw WebDAVError.unauthorized }
         guard (200...299).contains(code) else { throw WebDAVError.status(code) }
@@ -162,5 +176,20 @@ private final class PropfindParser: NSObject, XMLParserDelegate {
             currentHref = nil; currentSize = 0; currentModified = nil
         default: break
         }
+    }
+}
+
+/// 仅对 serverTrust 质询放行：接受服务器提供的证书链（自签证书场景）。
+/// 只在 WebDAVClient.allowSelfSigned 开启时，对应的 permissiveSession 才会用到它；
+/// 其它认证质询（Basic、代理等）一律走系统默认处理，不削弱其余安全策略。
+private final class SelfSignedTrustDelegate: NSObject, URLSessionDelegate {
+    func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge,
+                    completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
+        guard challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust,
+              let trust = challenge.protectionSpace.serverTrust else {
+            completionHandler(.performDefaultHandling, nil)
+            return
+        }
+        completionHandler(.useCredential, URLCredential(trust: trust))
     }
 }

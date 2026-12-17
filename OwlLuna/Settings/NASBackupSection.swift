@@ -8,6 +8,7 @@ struct NASBackupSection: View {
     @AppStorage("nasBackup.username") private var username: String = ""
     @AppStorage("nasBackup.autoBackup") private var autoBackup = false
     @AppStorage("nasBackup.keepCount") private var keepCount = 5
+    @AppStorage("nasBackup.allowSelfSigned") private var allowSelfSigned = false
 
     @State private var password: String = ""
     @State private var remoteFiles: [WebDAVClient.RemoteFile] = []
@@ -64,6 +65,8 @@ struct NASBackupSection: View {
 
             Toggle("Auto-backup on exit", isOn: $autoBackup).settingsRow()
 
+            Toggle("Trust self-signed HTTPS certificate", isOn: $allowSelfSigned).settingsRow()
+
             SettingsActionRow(title: "Back Up to NAS", systemImage: "externaldrive.badge.icloud", isBusy: busy) {
                 run { try await makeService().backupNow() }
             }
@@ -105,7 +108,8 @@ struct NASBackupSection: View {
             serverURL: serverURL,
             username: username,
             autoBackup: autoBackup,
-            keepCount: keepCount
+            keepCount: keepCount,
+            allowSelfSigned: allowSelfSigned
         )
         let client = try settings.client(password: password)
         return NASBackupService(client: client, root: store.root)
