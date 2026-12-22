@@ -1,10 +1,13 @@
 name: Build Unsigned IPA
 
 # 用途：在 GitHub 托管的 macOS 虚拟机上，把 OwlLuna（含移植模块）编译并打包成
-#       未签名的 .ipa，仅供后续自签安装（AltStore / SideStore / Sideloadly 等）。
+#       未签名的 .ipa，仅供后续自签安装（TrollStore / AltStore / SideStore 等）。
 #       不导入任何签名证书、不上传 App Store Connect、不分发。
 # 目标最低系统：iOS 16.6（IPHONEOS_DEPLOYMENT_TARGET=16.6，与工程配置一致）。
 # iOS 17 专属 API 已在 OwlLuna/Compat/LegacySupport.swift 与调用点做兼容降级。
+#
+# 2026-12：GitHub macOS 托管 runner 容量紧张（排队约 15 分钟会被平台取消、零步骤）。
+# 因此改为多标签矩阵并行申请（fail-fast: false），任一标签分到机器即可产出产物。
 
 on:
   workflow_dispatch:
@@ -16,10 +19,13 @@ permissions:
 
 jobs:
   build:
-    name: Unsigned IPA (macOS runner)
-    # GitHub 托管的标准 macOS 虚拟机。macOS 系列 runner 容量紧张（排队 15 分钟会被取消），
-    # macos-latest 池最容易拿到机器；若镜像里没有 Xcode 16.x，Select Xcode 会退回镜像自带的最新版。
-    runs-on: macos-latest
+    name: Unsigned IPA (${{ matrix.label }})
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        label: [macos-latest, macos-15, macos-26, macos-15-intel]
+    runs-on: ${{ matrix.label }}
     timeout-minutes: 90
 
     steps:
@@ -30,6 +36,8 @@ jobs:
       - name: Select Xcode
         run: |
           set -o pipefail
+          echo "===== runner label: ${{ matrix.label }} ====="
+          sw_vers
           echo "===== installed Xcodes ====="
           ls -d /Applications/Xcode*.app 2>/dev/null || true
           X=$(ls -d /Applications/Xcode_16*.app 2>/dev/null | sort -V | tail -1 || true)
@@ -86,8 +94,7 @@ jobs:
           cp -R "$APP" "$RUNNER_TEMP/payload/Payload/OwlLuna.app"
 
           # ---- 产物诊断（只读，不修改二进制）----
-          # Xcode 16.4 标准链接：Swift 运行时为 @rpath/libswift*.dylib，
-          # 由 ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES 拷入 Frameworks/。
+          # Swift 运行时应为 @rpath/libswift*.dylib，由 ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES 拷入 Frameworks/。
           FINAL="$RUNNER_TEMP/payload/Payload/OwlLuna.app"
           BIN="$FINAL/OwlLuna"
           FW="$FINAL/Frameworks"
@@ -97,6 +104,10 @@ jobs:
           otool -L "$BIN" | grep 'libswift' | head -20 || true
           echo "===== 嵌入的 Swift 库 ====="
           ls -1 "$FW"/*.dylib 2>/dev/null || echo "(无)"
+          echo "===== MinimumOSVersion ====="
+          /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$FINAL/Info.plist" || true
+          echo "===== LC_BUILD_VERSION (minos) ====="
+          otool -l "$BIN" | grep -A4 LC_BUILD_VERSION | head -12 || true
 
           IPA_NAME="OwlLuna-${VERSION}-build${BUILD}-ios16.6-unsigned.ipa"
           ( cd "$RUNNER_TEMP/payload" && ditto -c -k --sequesterRsrc --keepParent Payload "$RUNNER_TEMP/$IPA_NAME" )
@@ -107,36 +118,26 @@ jobs:
       - name: Upload unsigned IPA (artifact)
         uses: actions/upload-artifact@v4
         with:
-          name: OwlLuna-unsigned-IPA-ios16.6
+          name: OwlLuna-unsigned-IPA-ios16.6-${{ matrix.label }}
           path: |
             ${{ steps.package.outputs.ipa_path }}
             ${{ steps.package.outputs.ipa_path }}.sha256
           if-no-files-found: error
           retention-days: 90
 
-      - name: Upload dSYM for symbolication
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: OwlLuna-dSYM-ios16.6
-          path: ${{ runner.temp }}/OwlLuna.xcarchive/dSYMs/**/*.dSYM
-          if-no-files-found: ignore
-          retention-days: 90
-
       - name: Upload archive log on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: archive-log
+          name: archive-log-${{ matrix.label }}
           path: ${{ runner.temp }}/archive.log
           if-no-files-found: ignore
 
       - name: Summary
         run: |
           cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
-          ## 未签名 IPA 构建完成
+          ## 未签名 IPA 构建完成（${{ matrix.label }}）
           - 产物：`${{ steps.package.outputs.ipa_name }}`
           - 最低系统：iOS 16.6
-          - 用途：仅供自签安装（AltStore / SideStore / Sideloadly 等），需自行重签。
-          - 本项目不提供签名与分发。
+          - 用途：仅供自签安装（TrollStore 等）。
           EOF
