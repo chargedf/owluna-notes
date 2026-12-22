@@ -1,24 +1,11 @@
 name: Probe
 on: workflow_dispatch
 jobs:
-  linux:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - run: echo linux-ok
-  mac14:
-    runs-on: macos-14
-    steps:
-      - run: sw_vers
-  mac13:
-    runs-on: macos-13
-    steps:
-      - run: sw_vers
   maclatest:
     runs-on: macos-latest
     steps:
-      - run: sw_vers
-  mac15intel:
-    runs-on: macos-15-intel
+      - run: sw_vers; echo "---"; xcodebuild -version || true; echo "---"; ls -d /Applications/Xcode*.app 2>/dev/null || true; echo "---"; xcode-select -p
+  mac15:
+    runs-on: macos-15
     steps:
-      - run: sw_vers
+      - run: sw_vers; echo "---"; ls -d /Applications/Xcode*.app 2>/dev/null || true
