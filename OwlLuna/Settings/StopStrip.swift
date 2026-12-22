@@ -120,16 +120,6 @@ private struct StopTrack<Stop: Hashable>: View {
             )
             .onTapGesture { choose(nearest(to: x(level), travel: travel)) }
             .focusable()
-            .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
-                switch press.key {
-                case .leftArrow: step(flipped ? 1 : -1)
-                case .rightArrow: step(flipped ? -1 : 1)
-                case .upArrow: step(1)
-                default: step(-1)
-                }
-                return .handled
-            }
-            .sensoryFeedback(.selection, trigger: level)
             .accessibilityElement()
             .accessibilityLabel(label)
             .accessibilityValue(value)

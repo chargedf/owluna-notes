@@ -227,7 +227,6 @@ struct ThumbIndex: View {
             .contentShape(shape)
         }
         .buttonStyle(.plain)
-        .springLoadingBehavior(.enabled)
         .padding(.leading, across ? 0 : indent)
         .id(place)
         .accessibilityShowsLargeContentViewer { Label(title, systemImage: icon ?? "folder") }

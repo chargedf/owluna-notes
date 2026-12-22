@@ -49,7 +49,7 @@ struct WritingCalendarView: View {
             .barGround(.surface)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     BarGroup {
                         Button { step(-1) } label: { Label("Previous Month", systemImage: "chevron.backward") }
                             .keyboardShortcut("[", modifiers: .command)

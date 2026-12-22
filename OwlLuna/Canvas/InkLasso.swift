@@ -220,8 +220,7 @@ private extension PKStrokePoint {
     /// The same touch of the nib at another place.
     func moved(to place: CGPoint) -> PKStrokePoint {
         // iOS 26 新增 threshold 参数；iOS 17/18 用 secondaryScale 版本。
-        return PKStrokePoint(location: place, timeOffset: timeOffset, size: size, opacity: opacity, force: force, azimuth: azimuth, altitude: altitude,
-                             secondaryScale: secondaryScale)
+        return wlCopy(location: place)
     }
 }
 

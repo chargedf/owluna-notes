@@ -40,7 +40,6 @@ struct PhotoCamera: View {
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         // iOS 18 的 onCameraCaptureEvent 用于捕获事件；iOS 17 下快门按钮回调仍调用 shoot()。
-        .sensoryFeedback(.impact(weight: .light), trigger: feed.taken)
         .onChange(of: feed.taken) { count in
             AccessibilityNotification.Announcement(String(localized: "\(count) photos on the page")).post()
         }
@@ -269,7 +268,8 @@ final class CameraFeed: ObservableObject {
     @Published private(set) var lastShot: SharedImage?
     var onPhoto: ((Data) -> Void)?
     let engine = CameraEngine()
-    var rotation: AVCaptureDevice.RotationCoordinator?
+    /// iOS 17+ 存 AVCaptureDevice.RotationCoordinator；iOS 16 存一个占位对象（非 nil 表示已接好方向跟随）。
+    var rotation: AnyObject?
     private var maxZoom: CGFloat = 1
     private var shooting = 0
     private var watchers: [any NSObjectProtocol] = []
@@ -314,7 +314,13 @@ final class CameraFeed: ObservableObject {
             return true
         }
         #endif
-        engine.shoot(angle: rotation?.videoRotationAngleForHorizonLevelCapture) { [weak self] data, thumbnail in
+        let angle: CGFloat? = {
+            if #available(iOS 17.0, *) {
+                return (rotation as? AVCaptureDevice.RotationCoordinator)?.videoRotationAngleForHorizonLevelCapture
+            }
+            return nil
+        }()
+        engine.shoot(angle: angle) { [weak self] data, thumbnail in
             Task { @MainActor in self?.delivered(data, thumbnail) }
         }
         return true
@@ -385,6 +391,12 @@ final class CameraEngine: NSObject, @unchecked Sendable {
             guard session.isRunning else { return delivered(nil, nil) }
             if let angle, let connection = output.connection(with: .video), connection.isVideoRotationAngleSupported(angle) {
                 connection.videoRotationAngle = angle
+            } else if let connection = output.connection(with: .video) {
+                if #available(iOS 17.0, *) {
+                    // iOS 17+ 由 RotationCoordinator 提供角度
+                } else if connection.isVideoOrientationSupported {
+                    connection.videoOrientation = CameraEngine.legacyVideoOrientation
+                }
             }
             let settings = AVCapturePhotoSettings()
             settings.photoQualityPrioritization = .balanced
@@ -394,6 +406,16 @@ final class CameraEngine: NSObject, @unchecked Sendable {
             }
             shots[settings.uniqueID] = shot
             output.capturePhoto(with: settings, delegate: shot)
+        }
+    }
+
+    /// iOS 16 的拍摄方向：跟随设备朝向，与预览层使用同一套映射。
+    static var legacyVideoOrientation: AVCaptureVideoOrientation {
+        switch UIDevice.current.orientation {
+        case .portraitUpsideDown: return .portraitUpsideDown
+        case .landscapeLeft: return .landscapeRight
+        case .landscapeRight: return .landscapeLeft
+        default: return .portrait
         }
     }
 
@@ -458,14 +480,39 @@ private final class PreviewView: UIView {
     override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
     var preview: AVCaptureVideoPreviewLayer { layer as! AVCaptureVideoPreviewLayer }
     private var turning: NSKeyValueObservation?
+    private var orientationToken: NSObjectProtocol?
 
-    func follow(_ device: AVCaptureDevice) -> AVCaptureDevice.RotationCoordinator {
-        let rotation = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: preview)
-        turn(rotation.videoRotationAngleForHorizonLevelPreview)
-        turning = Self.watch(rotation) { [weak self] angle in
-            Task { @MainActor in self?.turn(angle) }
+    func follow(_ device: AVCaptureDevice) -> AnyObject {
+        if #available(iOS 17.0, *) {
+            let rotation = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: preview)
+            turn(rotation.videoRotationAngleForHorizonLevelPreview)
+            turning = Self.watch(rotation) { [weak self] angle in
+                Task { @MainActor in self?.turn(angle) }
+            }
+            return rotation
+        } else {
+            UIDevice.current.beginGeneratingDeviceOrientationNotifications()
+            orientationToken = NotificationCenter.default.addObserver(forName: UIDevice.orientationDidChangeNotification,
+                                                                      object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in self?.followLegacy() }
+            }
+            followLegacy()
+            return NSObject()
         }
-        return rotation
+    }
+
+    /// iOS 16：按设备朝向旋转预览层（videoOrientation 在 iOS 17 起废弃，但 16 上可用）。
+    private func followLegacy() {
+        let orientation: AVCaptureVideoOrientation
+        switch UIDevice.current.orientation {
+        case .portraitUpsideDown: orientation = .portraitUpsideDown
+        case .landscapeLeft: orientation = .landscapeRight
+        case .landscapeRight: orientation = .landscapeLeft
+        default: orientation = .portrait
+        }
+        if let connection = preview.connection, connection.isVideoOrientationSupported {
+            connection.videoOrientation = orientation
+        }
     }
 
     private func turn(_ angle: CGFloat) {
@@ -473,6 +520,7 @@ private final class PreviewView: UIView {
         connection.videoRotationAngle = angle
     }
 
+    @available(iOS 17.0, *)
     private nonisolated static func watch(_ rotation: AVCaptureDevice.RotationCoordinator,
                                           turned: @escaping @Sendable (CGFloat) -> Void) -> NSKeyValueObservation {
         rotation.observe(\.videoRotationAngleForHorizonLevelPreview, options: .new) { rotation, _ in

@@ -266,7 +266,6 @@ struct ShuffleButton: View {
             Label("Shuffle", systemImage: "dice")
         }
         .buttonStyle(.owlLuna(.secondary, compact: true))
-        .symbolEffect(.bounce, value: reduceMotion ? 0 : count)
         .accessibilityHint(style == .print ? Text("Prints a new pattern in another pair of inks") : Text("Picks another cloth"))
     }
 }

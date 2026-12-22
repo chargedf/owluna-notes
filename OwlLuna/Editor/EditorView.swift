@@ -95,7 +95,7 @@ private struct RecordButton: View {
                     if !isCompact {
                         Text(PlaybackScrubber.clock(recorder.elapsed))
                             .monospacedDigit()
-                            .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(seconds)))
+                            .contentTransition(reduceMotion ? .opacity : wlNumericText(Double(seconds)))
                             .animation(Motion.adaptive(Motion.standard, reduceMotion: reduceMotion), value: seconds)
                     }
                 }
@@ -703,7 +703,7 @@ fileprivate struct EditorContent: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         if MacTitlebar.barsRise { TrafficLightsBarItem() }
-        ToolbarItem(placement: .topBarLeading) {
+        ToolbarItem(placement: .navigationBarLeading) {
             Button(action: leave) {
                 if pane == .secondary { Label("Close", systemImage: "xmark") } else { Label("Library", systemImage: "chevron.backward") }
             }
@@ -714,7 +714,7 @@ fileprivate struct EditorContent: View {
         }
         .boardBackground()
         if showsLeaveBoard {
-            ToolbarItem(placement: .topBarLeading) {
+            ToolbarItem(placement: .navigationBarLeading) {
                 leaveBoardButton
                     .buttonStyle(.owlLuna(.secondary, inBar: true))
                     .labelStyle(.titleAndIcon)
@@ -724,7 +724,7 @@ fileprivate struct EditorContent: View {
         }
         ToolbarItem(placement: .principal) { AnyView(titleMenu.environment(\.panelAnchorHeight, 44)) }
         if isNarrow {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 BarGroup {
                     undoButtons
                     AnyView(addMenu)
@@ -736,17 +736,17 @@ fileprivate struct EditorContent: View {
             .boardBackground()
         } else {
             if showsBoardMenu {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     BarGroup { AnyView(boardMenu) }
                 }
                 .boardBackground()
             }
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 BarGroup { undoButtons }
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { bar.undo = $0 }
             }
             .boardBackground()
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 BarGroup {
                     AnyView(addMenu)
                     if PhotoCamera.isAvailable { cameraButton }
@@ -1036,10 +1036,10 @@ fileprivate struct EditorContent: View {
                     // Formatted here: a Text given a format style resolves it through an attributed string, slow on the first open.
                     Text(page.formatted(.number.locale(locale)))
                         .font(.subheadline.weight(.bold).monospacedDigit())
-                        .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(page)))
+                        .contentTransition(reduceMotion ? .opacity : wlNumericText(Double(page)))
                     Text("of \(count)")
                         .font(.caption.weight(.medium).monospacedDigit())
-                        .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(count)))
+                        .contentTransition(reduceMotion ? .opacity : wlNumericText(Double(count)))
                 }
                 .animation(Motion.adaptive(Motion.standard, reduceMotion: reduceMotion), value: page)
                 .animation(Motion.adaptive(Motion.standard, reduceMotion: reduceMotion), value: count)

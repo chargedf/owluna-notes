@@ -86,19 +86,26 @@ struct InkLabel: View {
     static let size = CGSize(width: 104, height: 44)
 
     var body: some View {
-        Image(uiImage: InkSample.image(of: kind, breadth: breadth))
+        let line = Image(uiImage: InkSample.image(of: kind, breadth: breadth))
             .renderingMode(.template)
             .resizable()
             .frame(width: InkSample.size.width, height: InkSample.size.height)
             .foregroundStyle(ink)
             .shadow(color: night ? ToolSwatch.rim(contrast) : .clear, radius: 0.6)
             .shadow(color: night ? ToolSwatch.rim(contrast) : .clear, radius: 0.6)
-            .keyframeAnimator(initialValue: 1.0, trigger: reduceMotion ? nil : kind) { line, reach in
-                line.mask(alignment: .leading) { Rectangle().frame(width: InkSample.size.width * reach) }
-            } keyframes: { _ in
-                MoveKeyframe(0)
-                CubicKeyframe(1, duration: 0.4)
+        Group {
+            if #available(iOS 17.0, *) {
+                line.keyframeAnimator(initialValue: 1.0, trigger: reduceMotion ? nil : kind) { drawn, reach in
+                    drawn.mask(alignment: .leading) { Rectangle().frame(width: InkSample.size.width * reach) }
+                } keyframes: { _ in
+                    MoveKeyframe(0)
+                    CubicKeyframe(1, duration: 0.4)
+                }
+            } else {
+                // iOS 16：keyframeAnimator 不可用，直接展示笔触样本。
+                line
             }
+        }
             .frame(width: Self.size.width, height: Self.size.height)
             .background(paper, in: ToolSwatch.shape)
             .clipShape(ToolSwatch.shape)

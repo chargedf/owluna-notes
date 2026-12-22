@@ -368,11 +368,11 @@ enum ShapeSnap {
         guard locations.count >= 2 else { return nil }
         func middle(_ values: [CGFloat]) -> CGFloat { values.sorted()[values.count / 2] }
         let size = CGSize(width: middle(drawn.map(\.size.width)), height: middle(drawn.map(\.size.height)))
-        let opacity = middle(drawn.map(\.opacity)), force = middle(drawn.map(\.force)), secondary = middle(drawn.map(\.secondaryScale))
+        let opacity = middle(drawn.map(\.opacity)), force = middle(drawn.map(\.force))
         let duration = drawn.last?.timeOffset ?? 0
         let points = locations.enumerated().map { index, location in
-            PKStrokePoint(location: location, timeOffset: duration * Double(index) / Double(max(locations.count - 1, 1)), size: size, opacity: opacity,
-                          force: force, azimuth: first.azimuth, altitude: first.altitude, secondaryScale: secondary)
+            first.wlCopy(location: location, timeOffset: duration * Double(index) / Double(max(locations.count - 1, 1)),
+                         size: size, opacity: opacity, force: force)
         }
         let path = PKStrokePath(controlPoints: points, creationDate: stroke.path.creationDate)
         return (PKStroke(ink: stroke.ink, path: path, transform: .identity, mask: nil, randomSeed: stroke.randomSeed), shape)

@@ -154,7 +154,7 @@ struct TranscriptView: View {
             .padding(Space.x3)
         }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 OwlLunaMenu {
                     Button {
                         UIPasteboard.general.string = transcript.text

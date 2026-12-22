@@ -3,9 +3,8 @@ name: Build Unsigned IPA
 # 用途：在 GitHub 托管的 macOS 虚拟机上，把 OwlLuna（含移植模块）编译并打包成
 #       未签名的 .ipa，仅供后续自签安装（AltStore / SideStore / Sideloadly 等）。
 #       不导入任何签名证书、不上传 App Store Connect、不分发。
-# 目标最低系统：iOS 17.0（IPHONEOS_DEPLOYMENT_TARGET=17.0，与工程配置一致）。
-# 注：源码大量使用 iOS 17 专属 API（相机 RotationCoordinator / AccessibilityNotification /
-# PKStrokePoint.secondaryScale），降到 16.6 无法编译；17.0 目标产物经 TrollStore 可在 16.6 运行。
+# 目标最低系统：iOS 16.6（IPHONEOS_DEPLOYMENT_TARGET=16.6，与工程配置一致）。
+# iOS 17 专属 API 已在 OwlLuna/Compat/LegacySupport.swift 与调用点做兼容降级。
 
 on:
   workflow_dispatch:
@@ -48,8 +47,7 @@ jobs:
           sudo xcodebuild -license accept || true
 
       # 无签名归档：不指定证书、不签名、不校验签名。
-      # IPHONEOS_DEPLOYMENT_TARGET=17.0 与工程设置一致。
-      # 源码含 iOS 17 专属 API，无法降到 16.6 编译；17.0 产物经 TrollStore 在 16.6 上运行正常。
+      # IPHONEOS_DEPLOYMENT_TARGET=16.6：按 iOS 16.6 部署目标编译，iOS 17+ 符号走 LegacySupport 兼容层。
       - name: Archive (unsigned)
         run: |
           set -o pipefail
@@ -59,7 +57,7 @@ jobs:
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/OwlLuna.xcarchive" \
-            IPHONEOS_DEPLOYMENT_TARGET=17.0 \
+            IPHONEOS_DEPLOYMENT_TARGET=16.6 \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -101,7 +99,7 @@ jobs:
           echo "===== 嵌入的 Swift 库 ====="
           ls -1 "$FW"/*.dylib 2>/dev/null || echo "(无)"
 
-          IPA_NAME="OwlLuna-${VERSION}-build${BUILD}-ios17.0-unsigned.ipa"
+          IPA_NAME="OwlLuna-${VERSION}-build${BUILD}-ios16.6-unsigned.ipa"
           ( cd "$RUNNER_TEMP/payload" && ditto -c -k --sequesterRsrc --keepParent Payload "$RUNNER_TEMP/$IPA_NAME" )
           shasum -a 256 "$RUNNER_TEMP/$IPA_NAME" | tee "$RUNNER_TEMP/$IPA_NAME.sha256"
           echo "ipa_path=$RUNNER_TEMP/$IPA_NAME" >> "$GITHUB_OUTPUT"
@@ -110,7 +108,7 @@ jobs:
       - name: Upload unsigned IPA (artifact)
         uses: actions/upload-artifact@v4
         with:
-          name: OwlLuna-unsigned-IPA-ios17.0
+          name: OwlLuna-unsigned-IPA-ios16.6
           path: |
             ${{ steps.package.outputs.ipa_path }}
             ${{ steps.package.outputs.ipa_path }}.sha256
@@ -121,7 +119,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: OwlLuna-dSYM-ios17.0
+          name: OwlLuna-dSYM-ios16.6
           path: ${{ runner.temp }}/OwlLuna.xcarchive/dSYMs/**/*.dSYM
           if-no-files-found: ignore
           retention-days: 90
@@ -139,7 +137,7 @@ jobs:
           cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
           ## 未签名 IPA 构建完成
           - 产物：`${{ steps.package.outputs.ipa_name }}`
-          - 最低系统：iOS 17.0
+          - 最低系统：iOS 16.6
           - 用途：仅供自签安装（AltStore / SideStore / Sideloadly 等），需自行重签。
           - 本项目不提供签名与分发。
           EOF

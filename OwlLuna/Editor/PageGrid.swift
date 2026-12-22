@@ -41,7 +41,7 @@ struct PageGrid: View {
     private var currentPage: Int { session.currentPage }
 
     var body: some View {
-        grid.sensoryFeedback(.alignment, trigger: dropTarget) { _, target in target != nil }
+        grid
             .background { if selection != nil { ShiftProbe(keys: keys) } }
     }
 

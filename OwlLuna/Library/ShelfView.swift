@@ -237,7 +237,6 @@ struct ShelfView: View {
         content
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarTitleDisplayMode(.inline)
         .barGround(.paper)
         .background(SearchActivator(isSearching: searchFocused, isCovered: isCovered) { searchFocused = true })
         .toolbar { toolbar(visible) }

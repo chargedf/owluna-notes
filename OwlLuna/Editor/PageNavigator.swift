@@ -179,7 +179,7 @@ struct PageNavigator: View {
             .boardBackground()
         }
         if tab == .pages, goToFitsBar {
-            ToolbarItem(placement: .topBarLeading) {
+            ToolbarItem(placement: .navigationBarLeading) {
                 OwlLunaSearchField(prompt: "Go to page", text: $goToPage, systemImage: "number", isSearch: false, clears: false, identifier: "navigator.goto",
                                   focus: $goToFocused) {
                     if pageNumber != nil {

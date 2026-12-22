@@ -69,7 +69,7 @@ extension View {
 /// so they can't be moved in any other way.
 struct TrafficLightsBarItem: ToolbarContent {
     var body: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) { TrafficLightsGap() }
+        ToolbarItem(placement: .navigationBarLeading) { TrafficLightsGap() }
             .boardBackground()
     }
 }

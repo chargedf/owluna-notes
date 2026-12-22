@@ -316,7 +316,6 @@ private extension PKStrokePoint {
         var size = wanted
         if size.width > 0, size.height > 0 { size.height = size.width * ((size.height / size.width * 1000).rounded() + 0.25) / 1000 }
         // iOS 26 新增 threshold 参数；iOS 17/18 用 secondaryScale 版本。
-        return PKStrokePoint(location: location, timeOffset: timeOffset, size: size, opacity: opacity, force: force, azimuth: azimuth, altitude: altitude,
-                             secondaryScale: secondaryScale)
+        return wlCopy(size: size)
     }
 }

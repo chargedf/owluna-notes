@@ -12,7 +12,7 @@ struct PageSelectionTopBar: ToolbarContent {
     let doneWidth: (CGFloat) -> Void
 
     var body: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
+        ToolbarItem(placement: .navigationBarLeading) {
             Group {
                 let button = Button { everything ? deselectAll() : selectAll() } label: {
                     Label { everything ? Text("Deselect All") : Text("Select All") } icon: {

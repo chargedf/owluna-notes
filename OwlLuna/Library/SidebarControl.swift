@@ -49,7 +49,7 @@ struct PlateBack: ViewModifier {
             content
                 .navigationBarBackButtonHidden(true)
                 .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
+                    ToolbarItem(placement: .navigationBarLeading) {
                         Button(action: action) { Label("Shelves", systemImage: "chevron.backward") }
                             .buttonStyle(.plateIcon)
                             .accessibilityIdentifier("library.back")

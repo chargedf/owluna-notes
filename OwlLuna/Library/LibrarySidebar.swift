@@ -219,8 +219,6 @@ struct LibrarySidebar: View {
                     Text(title)
                 } icon: {
                     Image(systemName: icon)
-                        .symbolEffect(.bounce, value: bounces)
-                        .symbolEffectsRemoved(reduceMotion)
                         .foregroundStyle(RowInk(resting: .sidebarTint))
                 }
             }
@@ -402,7 +400,7 @@ private struct SidebarHeader<Buttons: View>: ViewModifier {
         content
             .barGround(.surface)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { buttons.buttonStyle(.plateIcon) }
+                ToolbarItem(placement: .navigationBarTrailing) { buttons.buttonStyle(.plateIcon) }
             }
     }
 }
