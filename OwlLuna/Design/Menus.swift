@@ -114,7 +114,7 @@ private struct SplitCloth<Label: View>: View {
         .fixedSize()
         .clipShape(RoundedRectangle.plate)
         .background { if isEnabled { ClothFill() } else { RoundedRectangle.plate.fill(Color.well) } }
-        .contentShape([.hoverEffect, .accessibility], RoundedRectangle.plate)
+        .contentShape(.hoverEffect, RoundedRectangle.plate)
         .padding(.vertical, beside ? (44 - BarMetrics.height) / 2 : 0)
         .contentShape(Rectangle())
         .modifier(BarLimit(active: true))

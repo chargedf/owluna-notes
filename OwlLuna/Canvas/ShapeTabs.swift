@@ -130,10 +130,17 @@ final class MeasureTag: UIView {
         // VoiceOver hears the same on the tab's value.
         accessibilityElementsHidden = true
         colour()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _) in self.colour() }
+        if #available(iOS 17.0, *) {
+            registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _) in self.colour() }
+        }
     }
 
     required init?(coder: NSCoder) { fatalError() }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if #available(iOS 17.0, *) {} else { colour() }
+    }
 
     private func colour() {
         layer.borderColor = UIColor.labelCream.resolvedColor(with: traitCollection).withAlphaComponent(0.4).cgColor
@@ -213,9 +220,11 @@ struct ShapeReshaping {
     /// About as broad as the stroke is drawn, in stack points: the nibs `ShapeSnap.pointSize` widens are taken back.
     static func width(of stroke: PKStroke) -> CGFloat {
         let size = stroke.path.first?.size.width ?? 2
-        let drawn: CGFloat = switch stroke.ink.inkType {
-        case .pen, .monoline, .fountainPen: max(2 * (size - 2), 1)
-        default: max(size, 1)
+        let drawn: CGFloat
+        if stroke.ink.inkType == .pen || stroke.ink.inkType.wlIsMonoline || stroke.ink.inkType.wlIsFountainPen {
+            drawn = max(2 * (size - 2), 1)
+        } else {
+            drawn = max(size, 1)
         }
         let own = stroke.transform
         return drawn * abs(own.a * own.d - own.b * own.c).squareRoot()

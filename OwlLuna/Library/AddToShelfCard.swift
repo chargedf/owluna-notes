@@ -66,7 +66,6 @@ struct AddToShelfCard: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.immediately)
-        .scrollIndicatorsFlash(onAppear: true)
     }
 
     @ViewBuilder

@@ -327,7 +327,6 @@ struct InkWidthDrawer: View {
             pressing = held
             if !held { settle() }
         })
-        .buttonRepeatBehavior(.enabled)
         .disabled(broader ? factor >= InkWidthScale.factors.upperBound : factor <= InkWidthScale.factors.lowerBound)
         .accessibilityIdentifier(broader ? "editor.ink.width.plus" : "editor.ink.width.minus")
     }

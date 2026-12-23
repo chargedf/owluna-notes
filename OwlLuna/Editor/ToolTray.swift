@@ -166,7 +166,7 @@ struct ToolTray: View {
                 guard case .pen(let id) = choice else { return }
                 withAnimation(Motion.adaptive(Motion.standard, reduceMotion: reduceMotion)) { proxy.scrollTo(id) }
             }
-            .onChange(of: pens.map(\.id)) {
+            .onChange(of: pens.map(\.id)) { _ in
                 guard case .pen(let id) = toolbox.choice else { return }
                 withAnimation(Motion.adaptive(Motion.standard, reduceMotion: reduceMotion)) { proxy.scrollTo(id) }
             }

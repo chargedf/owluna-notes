@@ -81,7 +81,7 @@ private struct LinkPagePicker: View {
                 PageThumbnailCell(document: document, page: page, index: index, isCurrent: isCurrent)
             }
             .buttonStyle(PageCellButtonStyle())
-            .hoverEffect(.lift, isEnabled: !isCurrent)
+            .hoverEffect(.lift)
             .disabled(isCurrent)
             .accessibilityLabel(Text(isCurrent ? "Page \(index + 1), this page" : "Page \(index + 1)"))
             .accessibilityValue(Text(page.bookmark.flatMap { $0.isEmpty ? nil : $0 } ?? ""))
@@ -249,7 +249,7 @@ private struct LinkAddressForm: View {
             VStack(alignment: .leading, spacing: Space.x5) {
                 VStack(alignment: .leading, spacing: Space.x2) {
                     Text("Address").metaStyle(.footnote).accessibilityHidden(true)
-                    TextField("Address", text: $address, prompt: Text("example.com").foregroundStyle(Color.textSecondary))
+                    TextField("Address", text: $address, prompt: Text("example.com").foregroundColor(Color.textSecondary))
                         .keyboardType(.URL)
                         .textContentType(.URL)
                         .textInputAutocapitalization(.never)
@@ -264,7 +264,7 @@ private struct LinkAddressForm: View {
                 }
                 VStack(alignment: .leading, spacing: Space.x2) {
                     Text("Name").metaStyle(.footnote).accessibilityHidden(true)
-                    TextField("Name", text: $label, prompt: Text("Optional").foregroundStyle(Color.textSecondary))
+                    TextField("Name", text: $label, prompt: Text("Optional").foregroundColor(Color.textSecondary))
                         .focused($field, equals: .name)
                         .submitLabel(.done)
                         .onSubmit(add)

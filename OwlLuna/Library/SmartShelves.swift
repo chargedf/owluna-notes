@@ -154,7 +154,7 @@ struct SmartShelfEditor: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.x5) {
-                    TextField("Name", text: $name, prompt: Text("Name").foregroundStyle(Color.textSecondary))
+                    TextField("Name", text: $name, prompt: Text("Name").foregroundColor(Color.textSecondary))
                         .focused($focused)
                         .submitLabel(.done)
                         .accessibilityLabel(Text("Name"))

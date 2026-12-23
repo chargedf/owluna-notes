@@ -389,7 +389,7 @@ struct CardComposer: View {
                         .accessibilityIdentifier("composer.area")
                 }
             }
-            TextField(prompt, text: side.text, prompt: Text(clipping == nil ? prompt : "Add words, if you like").foregroundStyle(Color.textSecondary), axis: .vertical)
+            TextField(prompt, text: side.text, prompt: Text(clipping == nil ? prompt : "Add words, if you like").foregroundColor(Color.textSecondary), axis: .vertical)
                 .lineLimit(clipping == nil ? 2...6 : 1...4)
                 .padding(.vertical, Space.x2)
                 .focused($focus, equals: field)

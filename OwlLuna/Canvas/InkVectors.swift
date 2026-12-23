@@ -65,10 +65,13 @@ enum InkVectors {
     /// or a soft edge, and points whose size or opacity it treats some other way.
     static func nib(for stroke: PKStroke) -> Nib? {
         let nib: Nib
-        switch stroke.ink.inkType {
-        case .pen, .monoline: nib = .round
-        case .fountainPen: nib = .oval
-        default: return nil
+        let ink = stroke.ink.inkType
+        if ink == .pen || ink.wlIsMonoline {
+            nib = .round
+        } else if ink.wlIsFountainPen {
+            nib = .oval
+        } else {
+            return nil
         }
         for point in stroke.path where abs(point.size.width - point.size.height) > 0.01 || point.opacity < 0.999 { return nil }
         return nib

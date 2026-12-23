@@ -263,7 +263,7 @@ private final class SlipView: UIView {
             view.scrollsToTop = false
             view.backgroundColor = .clear
             view.isOpaque = false
-            view.maximumSupportedContentVersion = .latest
+            if #available(iOS 17.0, *) { view.maximumSupportedContentVersion = .latest }
             addSubview(view)
         }
         sample.isUserInteractionEnabled = false

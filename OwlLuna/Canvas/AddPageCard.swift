@@ -29,12 +29,19 @@ final class AddPageCard: UIButton {
         addAction(UIAction { _ in action() }, for: .primaryActionTriggered)
         accessibilityIdentifier = "editor.addPage"
         isPointerInteractionEnabled = true
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]) { (card: AddPageCard, _) in
-            card.setNeedsLayout()
+        if #available(iOS 17.0, *) {
+            registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]) { (card: AddPageCard, _) in
+                card.setNeedsLayout()
+            }
         }
     }
 
     required init?(coder: NSCoder) { fatalError() }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if #available(iOS 17.0, *) {} else { setNeedsLayout() }
+    }
 
     override func layoutSubviews() {
         super.layoutSubviews()

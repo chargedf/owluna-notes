@@ -7,11 +7,9 @@ enum LineSmoothing {
 
     /// Whether strokes in `ink` are reshaped at `level`.
     static func applies(to ink: PKInk.InkType, _ level: LineSmoothness) -> Bool {
-        switch ink {
-        case .pen, .monoline: level != .standard
-        case .fountainPen: level == .sharper
-        default: false
-        }
+        if ink == .pen || ink.wlIsMonoline { return level != .standard }
+        if ink.wlIsFountainPen { return level == .sharper }
+        return false
     }
 
     /// What a level does. Lengths are in points on the screen.

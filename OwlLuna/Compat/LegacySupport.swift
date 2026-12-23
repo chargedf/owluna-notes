@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import PencilKit
+import AVFoundation
 
 // ============================================================================
 // LegacySupport — iOS 16.6 运行期兼容层（部署目标 16.6，用 iOS 18 SDK 编译）
@@ -63,5 +64,68 @@ extension PKStrokePoint {
             return PKStrokePoint(location: place, timeOffset: time, size: nib, opacity: alpha, force: press,
                                  azimuth: azimuthAngle, altitude: altitudeAngle)
         }
+    }
+}
+
+// MARK: - PencilKit 墨型（iOS 17 新增 monoline / fountainPen / crayon / watercolor）
+
+extension PKInkingTool.InkType {
+    /// iOS 17 才有的墨水类型；iOS 16 的 `PKInkingTool.InkType` 只有 pen / pencil / marker，恒为 false。
+    var wlIsMonoline: Bool {
+        if #available(iOS 17.0, *) { return self == .monoline }
+        return false
+    }
+
+    var wlIsFountainPen: Bool {
+        if #available(iOS 17.0, *) { return self == .fountainPen }
+        return false
+    }
+
+    var wlIsCrayon: Bool {
+        if #available(iOS 17.0, *) { return self == .crayon }
+        return false
+    }
+
+    var wlIsWatercolor: Bool {
+        if #available(iOS 17.0, *) { return self == .watercolor }
+        return false
+    }
+}
+
+// MARK: - 录音权限（iOS 17 的 AVAudioApplication → iOS 16 的 AVAudioSession）
+
+func wlRequestRecordPermission() async -> Bool {
+    if #available(iOS 17.0, *) {
+        return await AVAudioApplication.requestRecordPermission()
+    } else {
+        return await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
+            AVAudioSession.sharedInstance().requestRecordPermission { granted in
+                continuation.resume(returning: granted)
+            }
+        }
+    }
+}
+
+// MARK: - 三次贝塞尔缓动（iOS 17 的 UnitCurve.bezier 的 iOS 16 等价实现）
+
+enum WLCubicBezier {
+    /// 与 CSS `cubic-bezier(x1, y1, x2, y2)` 一致：给定进度 x∈[0,1]，先反解参数 u 使 Bx(u)=x，再返回 By(u)。
+    static func value(x1: Double, y1: Double, x2: Double, y2: Double, at x: Double) -> Double {
+        let target = min(max(x, 0), 1)
+        var lower = 0.0
+        var upper = 1.0
+        var u = target
+        for _ in 0..<48 {
+            let bx = curve(u, x1, x2)
+            if abs(bx - target) < 1e-7 { break }
+            if bx < target { lower = u } else { upper = u }
+            u = (lower + upper) / 2
+        }
+        return curve(u, y1, y2)
+    }
+
+    private static func curve(_ u: Double, _ a: Double, _ b: Double) -> Double {
+        let v = 1 - u
+        return 3 * v * v * u * a + 3 * v * u * u * b + u * u * u
     }
 }

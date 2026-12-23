@@ -58,7 +58,7 @@ struct OwlLunaButtonStyle: ButtonStyle {
                 .background { if cloth { filled(pressed: pressed) } }
                 .modifier(Ground(kind: cloth ? .none : (inBar ? .plate : .board), shape: shape, pressed: pressed, flat: !isEnabled))
                 .scaleEffect(pressed && !reduceMotion ? 0.97 : 1)
-                .contentShape([.hoverEffect, .accessibility], shape)
+                .contentShape(.hoverEffect, shape)
                 .hoverEffect(.highlight)
                 .padding(.vertical, (44 - height) / 2)
                 .contentShape(Rectangle())
@@ -209,7 +209,7 @@ struct PlateIconButtonStyle: ButtonStyle {
                 .frame(width: BarMetrics.height, height: BarMetrics.height)
                 .modifier(Ground(kind: lifted ? .board : .plate, shape: .plate, pressed: configuration.isPressed && isEnabled, flat: !isEnabled))
                 .padding(BarMetrics.inset)
-                .contentShape([.interaction, .accessibility], Rectangle())
+                .contentShape(.interaction, Rectangle())
                 .iconFinish(showing: configuration.label)
         }
     }

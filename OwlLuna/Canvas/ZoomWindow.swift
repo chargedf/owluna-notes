@@ -140,10 +140,17 @@ final class ZoomTargetView: UIView {
         tab.accessibilityIdentifier = "zoom.target"
         addSubview(tab)
         applyColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]) { (self: Self, _) in self.applyColors() }
+        if #available(iOS 17.0, *) {
+            registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]) { (self: Self, _) in self.applyColors() }
+        }
     }
 
     required init?(coder: NSCoder) { fatalError() }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if #available(iOS 17.0, *) {} else { applyColors() }
+    }
 
     private func applyColors() {
         let tint = UIColor.tintColor.resolvedColor(with: traitCollection)

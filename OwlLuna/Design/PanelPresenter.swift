@@ -137,7 +137,7 @@ struct PanelPresenter<Panel: View>: ViewModifier {
     @Environment(\.panelsOpenBeside) private var opensBeside
 
     func body(content: Content) -> some View {
-        content.hoverEffectDisabled(lowered).onContinuousHover { phase in
+        content.onContinuousHover { phase in
             if case .active = phase { spot.pointerOn = true } else { spot.pointerOn = false }
         }
         .background {

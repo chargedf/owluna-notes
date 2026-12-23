@@ -89,11 +89,11 @@ struct PhotoCamera: View {
     }
 
     private var zoomGesture: some Gesture {
-        MagnifyGesture()
+        MagnificationGesture()
             .onChanged { value in
                 let from = zoomFrom ?? feed.zoom
                 zoomFrom = from
-                feed.setZoom(from * value.magnification)
+                feed.setZoom(from * value)
             }
             .onEnded { _ in zoomFrom = nil }
     }
@@ -218,7 +218,8 @@ struct PhotoCamera: View {
 
     private func shoot() {
         guard feed.shoot() else { return }
-        withAnimation(.linear(duration: 0.04)) { flash = true } completion: {
+        withAnimation(.linear(duration: 0.04)) { flash = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.04) {
             withAnimation(.easeOut(duration: 0.22)) { flash = false }
         }
     }
@@ -389,14 +390,12 @@ final class CameraEngine: NSObject, @unchecked Sendable {
     func shoot(angle: CGFloat?, delivered: @escaping @Sendable (Data?, SharedImage?) -> Void) {
         queue.async { [self] in
             guard session.isRunning else { return delivered(nil, nil) }
-            if let angle, let connection = output.connection(with: .video), connection.isVideoRotationAngleSupported(angle) {
-                connection.videoRotationAngle = angle
-            } else if let connection = output.connection(with: .video) {
-                if #available(iOS 17.0, *) {
-                    // iOS 17+ 由 RotationCoordinator 提供角度
-                } else if connection.isVideoOrientationSupported {
-                    connection.videoOrientation = CameraEngine.legacyVideoOrientation
+            if #available(iOS 17.0, *) {
+                if let angle, let connection = output.connection(with: .video), connection.isVideoRotationAngleSupported(angle) {
+                    connection.videoRotationAngle = angle
                 }
+            } else if let connection = output.connection(with: .video), connection.isVideoOrientationSupported {
+                connection.videoOrientation = CameraEngine.legacyVideoOrientation
             }
             let settings = AVCapturePhotoSettings()
             settings.photoQualityPrioritization = .balanced
@@ -515,6 +514,7 @@ private final class PreviewView: UIView {
         }
     }
 
+    @available(iOS 17.0, *)
     private func turn(_ angle: CGFloat) {
         guard let connection = preview.connection, connection.isVideoRotationAngleSupported(angle) else { return }
         connection.videoRotationAngle = angle

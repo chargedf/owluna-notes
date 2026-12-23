@@ -22,6 +22,7 @@ enum StickerCutout {
     /// The photo's subject as a PNG. Throws `noSubject` when there is nothing to lift, or where Vision can't run.
     static func sticker(from photo: UIImage) throws -> Data {
         let upright = try flattened(photo, longSide: 2400)
+        guard #available(iOS 17.0, *) else { throw Failure.noSubject }
         let request = VNGenerateForegroundInstanceMaskRequest()
         let handler = VNImageRequestHandler(cgImage: upright)
         do { try handler.perform([request]) } catch { throw Failure.noSubject }

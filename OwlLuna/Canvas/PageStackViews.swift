@@ -1040,12 +1040,21 @@ final class BoardCardView: UIView {
         isAccessibilityElement = true
         accessibilityTraits = .button
         accessibilityHint = String(localized: "Opens the whiteboard")
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]) { (self: Self, _) in
-            self.chip.layer.borderColor = UIColor.hairline.resolvedColor(with: self.traitCollection).cgColor
+        if #available(iOS 17.0, *) {
+            registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]) { (self: Self, _) in
+                self.chip.layer.borderColor = UIColor.hairline.resolvedColor(with: self.traitCollection).cgColor
+            }
         }
     }
 
     required init?(coder: NSCoder) { fatalError() }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if #available(iOS 17.0, *) {} else {
+            chip.layer.borderColor = UIColor.hairline.resolvedColor(with: traitCollection).cgColor
+        }
+    }
 
     override func layoutSubviews() {
         super.layoutSubviews()

@@ -583,8 +583,8 @@ fileprivate struct EditorContent: View {
         }
         .onChange(of: document.pages.count) { new in announcePages(from: lastPageCount, to: new); lastPageCount = new }
         .onAppear(perform: onEditorAppear)
-        .onChange(of: window?.active) { if pane != .single, window?.active == document.id { session.canvas?.paneBecameActive() } }
-        .onChange(of: session.mode) { if pane != .secondary { window?.hidesChrome = session.mode != .writing } }
+        .onChange(of: window?.active) { _ in if pane != .single, window?.active == document.id { session.canvas?.paneBecameActive() } }
+        .onChange(of: session.mode) { _ in if pane != .secondary { window?.hidesChrome = session.mode != .writing } }
         .onChange(of: store.indexVersion) { _ in  refreshNotebookTitles() }
     }
 
@@ -1185,7 +1185,7 @@ fileprivate struct EditorContent: View {
                     .lineLimit(1)
                     // It carries the bar's actions for assistive technologies, so it is as tall as anything else that acts.
                     .frame(minHeight: 44)
-                    .contentShape(.accessibility, Rectangle())
+                    .contentShape(Rectangle())
                     .padding(.trailing, Space.x2)
                     .accessibilityIdentifier("editor.ink.status")
             }

@@ -105,12 +105,16 @@ private struct WindowReader<Value: Equatable>: UIViewRepresentable {
 
         override init(frame: CGRect) {
             super.init(frame: frame)
-            var traits: [UITrait] = [UITraitHorizontalSizeClass.self, UITraitVerticalSizeClass.self]
-            _ = traits
             // iOS 17+ 可用；折叠屏专属的 systemTraitsAffectingVerticalBarEdge 在当前 SDK 不存在，已省略。
             if #available(iOS 17.0, *) {
+                let traits: [UITrait] = [UITraitHorizontalSizeClass.self, UITraitVerticalSizeClass.self]
                 registerForTraitChanges(traits) { (view: ReaderView, _: UITraitCollection) in view.report() }
             }
+        }
+
+        override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+            super.traitCollectionDidChange(previousTraitCollection)
+            if #available(iOS 17.0, *) {} else { report() }
         }
 
         required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }

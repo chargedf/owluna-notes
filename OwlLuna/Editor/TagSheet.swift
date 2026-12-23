@@ -142,7 +142,7 @@ struct TagSheet: View {
 
     private var field: some View {
         HStack(spacing: Space.x3) {
-            TextField("Add a tag", text: $draft, prompt: Text("Add a tag").foregroundStyle(Color.textSecondary))
+            TextField("Add a tag", text: $draft, prompt: Text("Add a tag").foregroundColor(Color.textSecondary))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.done)

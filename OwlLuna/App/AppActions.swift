@@ -1,4 +1,5 @@
 import AppIntents
+import Combine
 
 /// Something asked of the app from outside its windows: a widget link, a shortcut, Siri.
 enum AppAction: Equatable, Sendable {
@@ -151,9 +152,11 @@ final class ShortcutParameters {
         watch()
     }
 
+    private var indexWatcher: AnyCancellable?
+
     private func watch() {
         guard let library else { return }
-        withObservationTracking { _ = library.indexVersion } onChange: { [weak self] in
+        indexWatcher = library.$indexVersion.sink { [weak self] _ in
             Task { @MainActor in self?.indexSaved() }
         }
     }

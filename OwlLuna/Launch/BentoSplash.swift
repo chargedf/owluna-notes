@@ -38,7 +38,7 @@ extension GraphicsContext {
         let em = scene.labelSize
         var layer = self
         layer.opacity = shown
-        let text = layer.resolve(Text(verbatim: string).font(.system(size: em, weight: .bold)).tracking(em * 0.18).foregroundStyle(scene.palette.ink))
+        let text = layer.resolve(Text(verbatim: string).font(.system(size: em, weight: .bold)).tracking(em * 0.18).foregroundColor(scene.palette.ink))
         let ascent = text.firstBaseline(in: CGSize(width: CGFloat.infinity, height: .infinity))
         layer.draw(text, at: CGPoint(x: corner.x, y: corner.y + em * (0.8555 + 0.9 * (1 - shown)) - ascent), anchor: trailing ? .topTrailing : .topLeading)
     }

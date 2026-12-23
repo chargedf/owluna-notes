@@ -280,8 +280,8 @@ struct LibraryRootView: View {
 
     private func libraryObservers<C: View>(_ content: C) -> some View {
         content
-            .onChange(of: open) {
-                if $1 == nil {
+            .onChange(of: open) { newValue in
+                if newValue == nil {
                     window.beside = nil
                     window.active = nil
                     libraryWaits = false
@@ -292,11 +292,11 @@ struct LibraryRootView: View {
             .onChange(of: shelfRequests.incomingPDFs.isEmpty) { new in if !new { libraryWaits = false } }
             .onChange(of: window.selected) { _ in  rememberWindow() }
             .onChange(of: window.tabs.map(\.id)) { _ in  rememberWindow() }
-            .onChange(of: window.beside?.id) {
-                restoredBeside = open == nil ? "" : $1?.uuidString ?? ""
+            .onChange(of: window.beside?.id) { newValue in
+                restoredBeside = open == nil ? "" : newValue?.uuidString ?? ""
                 rememberWindow()
             }
-            .onChange(of: sceneID) {
+            .onChange(of: sceneID) { _ in
                 if let sceneID, !WindowMemory.reopens(in: sceneID, fallback: restoredNotebook) { libraryWaits = false }
                 Task { await restoreOpenNotebook() }
             }
@@ -309,7 +309,7 @@ struct LibraryRootView: View {
             .task { await shareLaunchPDFs() }
             .task(id: app.phase) { await openWhatWaits() }
             .onChange(of: app.pendingAction) { _ in  takePendingAction() }
-            .onChange(of: curtain?.isUp) { Task { await openWhatWaits() } }
+            .onChange(of: curtain?.isUp) { _ in Task { await openWhatWaits() } }
             .onOpenURL(perform: follow)
     }
 

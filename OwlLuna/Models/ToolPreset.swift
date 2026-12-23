@@ -66,7 +66,8 @@ struct ToolPreset: Codable, Hashable, Identifiable, Sendable {
     /// The widths a kind of ink can be set to: PencilKit's range, with the fineliner let down to `finestFineliner`.
     static func widths(of ink: PKInkingTool.InkType) -> ClosedRange<Double> {
         let range = ink.validWidthRange
-        return (ink == .monoline ? min(range.lowerBound, finestFineliner) : range.lowerBound)...range.upperBound
+        let least = ink.wlIsMonoline ? min(range.lowerBound, finestFineliner) : range.lowerBound
+        return least...range.upperBound
     }
 
     var tool: PKInkingTool? {
@@ -91,35 +92,33 @@ struct ToolPreset: Codable, Hashable, Identifiable, Sendable {
     var symbol: String { inkType.map(Self.symbol(of:)) ?? "pencil.tip" }
 
     static func name(of ink: PKInkingTool.InkType) -> String {
-        switch ink {
-        case .pen: String(localized: "Pen")
-        case .pencil: String(localized: "Pencil")
-        case .marker: String(localized: "Highlighter")
-        case .monoline: String(localized: "Fineliner")
-        case .fountainPen: String(localized: "Fountain Pen")
-        case .watercolor: String(localized: "Watercolour")
-        case .crayon: String(localized: "Crayon")
-        default: String(localized: "Calligraphy Pen")
-        }
+        if ink == .pen { return String(localized: "Pen") }
+        if ink == .pencil { return String(localized: "Pencil") }
+        if ink == .marker { return String(localized: "Highlighter") }
+        if ink.wlIsMonoline { return String(localized: "Fineliner") }
+        if ink.wlIsFountainPen { return String(localized: "Fountain Pen") }
+        if ink.wlIsWatercolor { return String(localized: "Watercolour") }
+        if ink.wlIsCrayon { return String(localized: "Crayon") }
+        return String(localized: "Calligraphy Pen")
     }
 
     static func symbol(of ink: PKInkingTool.InkType) -> String {
-        switch ink {
-        case .pen: "pencil.tip"
-        case .pencil: "pencil"
-        case .marker: "highlighter"
-        case .monoline: "pencil.line"
-        case .watercolor: "paintbrush"
-        case .crayon: "scribble"
-        default: "paintbrush.pointed"
-        }
+        if ink == .pen { return "pencil.tip" }
+        if ink == .pencil { return "pencil" }
+        if ink == .marker { return "highlighter" }
+        if ink.wlIsMonoline { return "pencil.line" }
+        if ink.wlIsWatercolor { return "paintbrush" }
+        if ink.wlIsCrayon { return "scribble" }
+        return "paintbrush.pointed"
     }
 
     /// The kinds of ink a pen can be given, in the order they are offered.
     static var kinds: [PKInkingTool.InkType] {
-        // iOS 26 新增 .reed（芦苇笔），iOS 17/18 不可用。
-        let kinds: [PKInkingTool.InkType] = [.pen, .monoline, .fountainPen, .pencil, .marker, .crayon, .watercolor]
-        return kinds
+        // iOS 17+：七种墨型；iOS 16 的 PencilKit 只有 pen / pencil / marker 三种。
+        if #available(iOS 17.0, *) {
+            return [.pen, .monoline, .fountainPen, .pencil, .marker, .crayon, .watercolor]
+        }
+        return [.pen, .pencil, .marker]
     }
 
     /// The app's inks, and four tints for the highlighter.

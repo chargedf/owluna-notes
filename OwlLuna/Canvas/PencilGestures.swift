@@ -121,7 +121,9 @@ enum PencilGestures {
     /// Pens write; the marker, watercolour and crayon shade, and shading goes back and forth over ink all the time.
     static func writes(_ tool: PKTool) -> Bool {
         guard let ink = (tool as? PKInkingTool)?.inkType else { return false }
-        return ![.marker, .watercolor, .crayon].contains(ink)
+        if ink == .marker { return false }
+        if ink.wlIsWatercolor || ink.wlIsCrayon { return false }
+        return true
     }
 
     static func points(of stroke: PKStroke, spacing: CGFloat = 4) -> [CGPoint] {

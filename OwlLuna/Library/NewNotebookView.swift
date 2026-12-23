@@ -144,7 +144,7 @@ struct NewNotebookView: View {
 
     private func form(withPageOptions: Bool) -> some View {
         VStack(alignment: .leading, spacing: Space.x4) {
-            TextField("Title", text: $title, prompt: Text(placeholder).foregroundStyle(Color.textSecondary))
+            TextField("Title", text: $title, prompt: Text(placeholder).foregroundColor(Color.textSecondary))
                 .displayFont(24, relativeTo: .title2)
                 .padding(.vertical, Space.x2)
                 .owlLunaField(focused: titleFocused) { titleFocused = true }

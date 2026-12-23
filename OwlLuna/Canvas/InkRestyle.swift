@@ -192,12 +192,12 @@ private enum Nib {
 
     init(_ ink: PKInk.InkType) {
         switch ink {
-        case .pen, .monoline: self = .round
-        case .fountainPen: self = .fountain
+        case _ where ink == .pen || ink.wlIsMonoline: self = .round
+        case _ where ink.wlIsFountainPen: self = .fountain
         case .pencil: self = .pencil
         case .marker: self = .highlighter
-        case .crayon: self = .crayon
-        case .watercolor: self = .watercolour
+        case _ where ink.wlIsCrayon: self = .crayon
+        case _ where ink.wlIsWatercolor: self = .watercolour
         default:
             // iOS 26 新增 .reed（芦苇笔）；iOS 17/18 无此类型。
             self = .other

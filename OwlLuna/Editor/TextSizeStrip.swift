@@ -42,7 +42,6 @@ struct TextSizeStrip: View {
     private func step(_ points: Int, _ title: LocalizedStringKey, symbol: String, identifier: String) -> some View {
         Button { session.stepTextSize(by: points) } label: { Label(title, systemImage: symbol) }
             .buttonStyle(.plateIcon)
-            .buttonRepeatBehavior(.enabled)
             .accessibilityIdentifier(identifier)
     }
 }

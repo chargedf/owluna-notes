@@ -66,7 +66,6 @@ struct TabStrip: View {
             .well(in: RoundedRectangle.track)
             .clipShape(RoundedRectangle.track)
             .accessibilityElement(children: .contain)
-            .accessibilityAddTraits(.isTabBar)
             .accessibilityLabel(Text("Open Notebooks"))
             Button { window.pickingTab = true } label: { Label("Open Another Notebook in a Tab", systemImage: "plus") }
                 .buttonStyle(.plateIcon)

@@ -31,7 +31,7 @@ struct OwlLunaSearchField<Accessory: View>: View {
                 .dynamicTypeSize(...barTextLimit)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-            TextField(prompt, text: $text, prompt: Text(prompt).foregroundStyle(Color.textSecondary))
+            TextField(prompt, text: $text, prompt: Text(prompt).foregroundColor(Color.textSecondary))
                 .font(.callout)
                 .foregroundStyle(Color.ink)
                 .tint(Color.accentColor)

@@ -142,11 +142,11 @@ enum InkSVG {
     private static func tip(for point: PKStrokePoint, ink: PKInk.InkType) -> Tip {
         let w = point.size.width, h = point.size.height, o = min(max(point.opacity, 0), 1)
         switch ink {
-        case .pen, .monoline:
+        case _ where ink == .pen || ink.wlIsMonoline:
             // Drawn opaque whatever its points say and upright however the Pencil is turned; a point less tall than wide is cut off at its sides.
             let reach = InkVectors.radius(point)
             return Tip(along: reach, across: reach, cut: max(h - 1, 0), ends: 1)
-        case .fountainPen:
+        case _ where ink.wlIsFountainPen:
             let reach = InkVectors.radius(point)
             return Tip(along: reach, across: reach / 4, azimuth: point.azimuth, cut: max(h - 1, 0), ends: 1)
         case .pencil:
@@ -154,10 +154,10 @@ enum InkSVG {
             return Tip(along: reach, across: reach, cut: h, opacity: min(1 - exp(-1.3 * o * w * w), 0.97), tap: 0.37 * o)
         case .marker:
             return Tip(along: 0.665 * h, across: 0.24 * w, azimuth: point.azimuth, corner: 0.15 * w, opacity: 1 - exp(-(1.09 + 0.0016 * w * w) * o), tap: 0.32 * o)
-        case .crayon:
+        case _ where ink.wlIsCrayon:
             let spread = 0.725 + 0.15 * o
             return Tip(along: spread * h, across: spread * w, azimuth: point.azimuth, opacity: 0.74 * (1 - pow(1 - o, 2.2)), tap: 0.045)
-        case .watercolor:
+        case _ where ink.wlIsWatercolor:
             let reach = (0.725 + 0.1 * o) * w
             return Tip(along: reach, across: reach, opacity: min(1 - pow(1 - o, 3.6), 0.96), tap: o)
         default:
@@ -199,7 +199,8 @@ enum InkSVG {
         guard body > 0 || single else { return ([], 1) }
         let opacity = body > 0 ? laid / body * (body + ends / count * stamp / count) / (body + stamp / count) : tapped / count
         // Inks with a soft edge don't need the nib's hundredths, and fewer points make a cleaner path.
-        let crisp = ink == .pen || ink == .monoline || ink == .fountainPen, tolerance = placement.tolerance * (crisp ? 1 : 4)
+        let crisp = ink == .pen || ink.wlIsMonoline || ink.wlIsFountainPen
+        let tolerance = placement.tolerance * (crisp ? 1 : 4)
         if tips.allSatisfy(\.isRound) { return (InkVectors.round(samples, tolerance: tolerance, dot: single, step: crisp ? 0.03 : 0.1), opacity) }
         let kept = InkVectors.simplified(samples, 0, samples.count - 1, tolerance: tolerance)
         let shapes = kept.map { index -> [CGPoint] in
@@ -226,16 +227,14 @@ enum InkSVG {
     }
 
     private static func name(of ink: PKInk.InkType) -> String {
-        switch ink {
-        case .pen: "pen"
-        case .monoline: "fineliner"
-        case .fountainPen: "fountain pen"
-        case .pencil: "pencil"
-        case .marker: "highlighter"
-        case .crayon: "crayon"
-        case .watercolor: "watercolour"
-        default: isCalligraphy(ink) ? "calligraphy pen" : "ink"
-        }
+        if ink == .pen { return "pen" }
+        if ink.wlIsMonoline { return "fineliner" }
+        if ink.wlIsFountainPen { return "fountain pen" }
+        if ink == .pencil { return "pencil" }
+        if ink == .marker { return "highlighter" }
+        if ink.wlIsCrayon { return "crayon" }
+        if ink.wlIsWatercolor { return "watercolour" }
+        return isCalligraphy(ink) ? "calligraphy pen" : "ink"
     }
 
     /// A term of a matrix, to six places: at two the far end of a long stretched stroke would move.

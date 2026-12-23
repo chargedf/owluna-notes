@@ -56,7 +56,9 @@ final class ItemCropView: UIView, UIGestureRecognizerDelegate {
         addGestureRecognizer(pan)
         isAccessibilityElement = false
         accessibilityElements = edges
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]) { (view: ItemCropView, _) in view.showCrop() }
+        if #available(iOS 17.0, *) {
+            registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]) { (view: ItemCropView, _) in view.showCrop() }
+        }
         if contents == nil, case .image(let file) = item.content {
             Task { [weak self] in
                 let image = await Task.detached(priority: .userInitiated) { PageItemRenderer.image(file, assets: assets).map(SharedImage.init) }.value
@@ -67,6 +69,11 @@ final class ItemCropView: UIView, UIGestureRecognizerDelegate {
     }
 
     required init?(coder: NSCoder) { fatalError() }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if #available(iOS 17.0, *) {} else { showCrop() }
+    }
 
     func reset() {
         crop = PageItem.wholePicture

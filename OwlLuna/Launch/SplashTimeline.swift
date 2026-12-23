@@ -29,7 +29,7 @@ enum SplashCurve: Sendable {
         case .linear:
             return t
         case let .bezier(x1, y1, x2, y2):
-            return UnitCurve.bezier(startControlPoint: UnitPoint(x: x1, y: y1), endControlPoint: UnitPoint(x: x2, y: y2)).value(at: t)
+            return WLCubicBezier.value(x1: x1, y1: y1, x2: x2, y2: y2, at: t)
         case let .spring(damping, settle):
             guard t < 1 else { return 1 }
             let damped = settle / damping * (1 - damping * damping).squareRoot()

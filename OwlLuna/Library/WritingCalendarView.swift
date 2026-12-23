@@ -40,7 +40,7 @@ struct WritingCalendarView: View {
                         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
                 }
                 .accessibilityIdentifier("writing.calendar")
-                .onChange(of: detailRequest) {
+                .onChange(of: detailRequest) { _ in
                     withAnimation(Motion.adaptive(Motion.standard, reduceMotion: reduceMotion)) { proxy.scrollTo("day-detail", anchor: .top) }
                 }
             }

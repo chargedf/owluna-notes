@@ -227,7 +227,7 @@ private struct PDFPasswordNotice: ViewModifier {
     func body(content: Content) -> some View {
         content
             .notice(Text("“\(request.asking?.name ?? "")” is locked"), isPresented: Binding(get: { request.asking != nil }, set: { _ in }),
-                    message: request.asking?.wrong == true ? Text("That password didn't work. Try again.").foregroundStyle(Color.tomato) : message) {
+                    message: request.asking?.wrong == true ? Text("That password didn't work. Try again.").foregroundColor(Color.tomato) : message) {
                 SecureField("Password", text: $password)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()

@@ -171,7 +171,8 @@ struct CardReview: View {
         }
         withAnimation(.easeIn(duration: 0.14)) {
             tilt = revealed ? 90 : -90
-        } completion: {
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) {
             session.isRevealed = revealed
             tilt = revealed ? -90 : 90
             withAnimation(.spring(response: 0.34, dampingFraction: 0.74)) { tilt = 0 }

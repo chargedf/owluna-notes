@@ -60,7 +60,6 @@ struct OwlLunaSegmentedPicker<Value: Hashable, Label: View>: View {
         .background { Color.clear.well(in: RoundedRectangle.track).padding(.vertical, inBar ? BarMetrics.inset : 0) }
         .fixedSize(horizontal: inBar, vertical: true)
         .accessibilityElement(children: .contain)
-        .accessibilityAddTraits(.isTabBar)
         .accessibilityLabel(Text(title))
     }
 

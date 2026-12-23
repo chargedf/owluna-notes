@@ -39,16 +39,14 @@ enum InkSample {
     }
 
     private static func nib(of ink: PKInkingTool.InkType) -> Nib {
-        switch ink {
-        case .pen: Nib(least: 3, most: 10, swell: .ends)
-        case .monoline: Nib(least: 2.6, most: 6.5)
-        case .fountainPen: Nib(least: 4.5, most: 11, swell: .down)
-        case .pencil: Nib(least: 2, most: 6, swell: .ends)
-        case .marker: Nib(least: 5, most: 15)
-        case .crayon: Nib(least: 3.5, most: 10, swell: .ends)
-        case .watercolor: Nib(least: 3.5, most: 11, opacity: 0.5, swell: .ends)
-        default: Nib(least: 3.5, most: 10)
-        }
+        if ink == .pen { return Nib(least: 3, most: 10, swell: .ends) }
+        if ink.wlIsMonoline { return Nib(least: 2.6, most: 6.5) }
+        if ink.wlIsFountainPen { return Nib(least: 4.5, most: 11, swell: .down) }
+        if ink == .pencil { return Nib(least: 2, most: 6, swell: .ends) }
+        if ink == .marker { return Nib(least: 5, most: 15) }
+        if ink.wlIsCrayon { return Nib(least: 3.5, most: 10, swell: .ends) }
+        if ink.wlIsWatercolor { return Nib(least: 3.5, most: 11, opacity: 0.5, swell: .ends) }
+        return Nib(least: 3.5, most: 10)
     }
 
     /// A wave that settles as it goes, the way a pen is tried on a scrap of paper. A pen thins at its ends, a
@@ -284,17 +282,17 @@ struct PenDrawing {
         }
 
         switch kind {
-        case .pen:
+        case _ where kind == .pen:
             barrel(13, from: 19)
             fill(span(11, 15, 19.5, radius: 1), Self.steel)
             fill(taper(2.4, 4, 9.5, 15), Self.metal)
             fill(Path(ellipseIn: CGRect(x: mid - 1.6, y: 1.6, width: 3.2, height: 3.2)), ink)
-        case .monoline:
+        case _ where kind.wlIsMonoline:
             barrel(11, from: 20)
             fill(taper(3.4, 11, 9, 20), Self.metal)
             fill(span(2.2, 3, 11.5, radius: 0.6), Self.steel)
             context.fill(span(2.2, 2, 5, radius: 0.8), with: .color(ink))
-        case .fountainPen:
+        case _ where kind.wlIsFountainPen:
             barrel(14, from: 30)
             fill(span(14, 29, 32, radius: 1), Self.brass)
             fill(taper(8, 21, 12, 29.5), Self.gunmetal)
@@ -303,7 +301,7 @@ struct PenDrawing {
             line(from: 2.5, to: 12)
             dot(at: 13, radius: 1.4, Self.slit)
             dot(at: 1.9, radius: 1.3, ink)
-        case .pencil:
+        case _ where kind == .pencil:
             barrel(12, from: 19)
             var wood = Path()
             wood.move(to: CGPoint(x: mid - 2, y: 6.5))
@@ -315,13 +313,13 @@ struct PenDrawing {
             wood.closeSubpath()
             fill(wood, Self.wood)
             fill(outline([(0, 1), (2, 6.5), (-2, 6.5)]), ink)
-        case .marker:
+        case _ where kind == .marker:
             barrel(18, from: 24)
             fill(taper(12, 17, 18, 24.5), Self.gunmetal)
             fill(span(10, 12, 17.5, radius: 0.5), Self.gunmetal)
             shine(-3.6, 13, 24)
             fill(outline([(-4, 2), (4, 6.5), (4, 12.5), (-4, 12.5)]), ink)
-        case .crayon:
+        case _ where kind.wlIsCrayon:
             barrel(14, from: 17)
             var tip = Path()
             tip.move(to: CGPoint(x: mid - 2.2, y: 3.5))
@@ -335,7 +333,7 @@ struct PenDrawing {
             fill(span(14, 25, foot), Color.labelCream)
             context.fill(span(14, 28, 30), with: .color(ink))
             context.fill(span(14, 32, 33.2), with: .color(ink))
-        case .watercolor:
+        case _ where kind.wlIsWatercolor:
             fill(taper(7, 29, 8.5, foot), Self.wood)
             shine(-2.4, 30, foot, 0.3)
             fill(taper(7.6, 19, 7, 29.5), Self.metal)

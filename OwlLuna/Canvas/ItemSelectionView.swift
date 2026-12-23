@@ -89,7 +89,9 @@ final class ItemSelectionView: UIView, UIGestureRecognizerDelegate {
             grip.onStep = { [weak self, side = grip.side] direction in self?.step(side, by: direction) }
         }
         addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped)))
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]) { (view: ItemSelectionView, _) in view.colour() }
+        if #available(iOS 17.0, *) {
+            registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]) { (view: ItemSelectionView, _) in view.colour() }
+        }
     }
 
     @objc private func tapped(_ gesture: UITapGestureRecognizer) {
@@ -100,6 +102,11 @@ final class ItemSelectionView: UIView, UIGestureRecognizerDelegate {
     }
 
     required init?(coder: NSCoder) { fatalError() }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if #available(iOS 17.0, *) {} else { colour() }
+    }
 
     var isChanging: Bool { base != nil }
 

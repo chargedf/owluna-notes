@@ -231,7 +231,7 @@ struct PageNavigator: View {
 
     private var goToRow: some View {
         HStack(spacing: Space.x3) {
-            TextField("Go to page", text: $goToPage, prompt: Text("Go to page").foregroundStyle(Color.textSecondary))
+            TextField("Go to page", text: $goToPage, prompt: Text("Go to page").foregroundColor(Color.textSecondary))
                 .keyboardType(.numbersAndPunctuation)
                 .submitLabel(.go)
                 .focused($goToFocused)

@@ -157,7 +157,7 @@ final class NotebookRecorder: NSObject, ObservableObject {
         let request = UUID()
         startingRecording = request
         Task {
-            guard await AVAudioApplication.requestRecordPermission() else {
+            guard await wlRequestRecordPermission() else {
                 errorMessage = (Device.isMac
                     ? String(localized: "Microphone access is off. Turn it on in System Settings › Privacy & Security › Microphone.")
                     : String(localized: "Microphone access is off. Turn it on in Settings › Privacy & Security › Microphone."))

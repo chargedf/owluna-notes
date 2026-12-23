@@ -63,7 +63,8 @@ struct OwlLunaRoot: View {
         ZStack {
             LibraryRootView()
                 .opacity(libraryOpacity)
-                .animation(libraryShown ? LaunchOverlay.settle : nil) { $0.scaleEffect(libraryScale) }
+                .scaleEffect(libraryScale)
+                .animation(libraryShown ? LaunchOverlay.settle : nil, value: libraryScale)
                 .accessibilityHidden(curtain.isUp && !libraryShown)
                 .allowsHitTesting(!curtain.isUp || libraryShown)
             if curtain.isUp {

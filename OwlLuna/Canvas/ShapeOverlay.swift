@@ -55,20 +55,18 @@ extension ShapeSnap {
     /// PencilKit draws a pen's, fineliner's or fountain pen's nib 2 pt narrower all round than its points: a pen's shape is
     /// drawn as wide as it is set, and never finer than a stroke by hand, and the others at the size a stroke by hand records.
     static func pointSize(for tool: PKInkingTool) -> CGFloat {
-        switch tool.inkType {
-        case .pen: max(tool.width / 2 + 2, 3)
-        case .monoline: tool.width + 2
-        case .fountainPen: 2.2 + 0.57 * tool.width
-        default: tool.width
-        }
+        if tool.inkType == .pen { return max(tool.width / 2 + 2, 3) }
+        if tool.inkType.wlIsMonoline { return tool.width + 2 }
+        if tool.inkType.wlIsFountainPen { return 2.2 + 0.57 * tool.width }
+        return tool.width
     }
 
     /// How broad a shape drawn with `tool` comes out, for the outline shown while it is dragged.
     static func drawnWidth(for tool: PKInkingTool) -> CGFloat {
-        switch tool.inkType {
-        case .pen, .monoline, .fountainPen: max(2 * (pointSize(for: tool) - 2), 1)
-        default: max(tool.width, 1)
+        if tool.inkType == .pen || tool.inkType.wlIsMonoline || tool.inkType.wlIsFountainPen {
+            return max(2 * (pointSize(for: tool) - 2), 1)
         }
+        return max(tool.width, 1)
     }
 }
 

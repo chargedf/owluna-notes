@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import PencilKit
+import Combine
 import os
 
 struct PageStack: UIViewControllerRepresentable {
@@ -1065,7 +1066,7 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
             canvas.isOpaque = false
             canvas.clipsToBounds = true
             canvas.scrollsToTop = false
-            canvas.maximumSupportedContentVersion = .latest
+            if #available(iOS 17.0, *) { canvas.maximumSupportedContentVersion = .latest }
         }
         canvas.overrideUserInterfaceStyle = .light
         canvas.evens = EvenHighlights.isOn
@@ -2076,12 +2077,12 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
     }
 
     /// The type strip came, went or moved: the words being typed keep clear of it.
+    private var typeStripWatcher: AnyCancellable?
+
     private func watchTypeStrip() {
-        withObservationTracking { _ = session.typeStripHeight } onChange: { [weak self] in
+        typeStripWatcher = session.$typeStripHeight.sink { [weak self] _ in
             Task { @MainActor in
-                guard let self else { return }
-                self.watchTypeStrip()
-                guard self.textView != nil else { return }
+                guard let self, self.textView != nil else { return }
                 self.updateInsets()
                 self.revealTextEditor()
             }

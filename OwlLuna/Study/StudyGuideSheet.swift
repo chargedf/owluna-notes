@@ -77,7 +77,7 @@ struct StudyGuideSheet: View {
         }
         .onAppear(perform: write)
         .onChange(of: tab) { _ in  write() }
-        .onChange(of: scope) {
+        .onChange(of: scope) { _ in
             stop(.summary)
             stop(.quiz)
             summary = .idle

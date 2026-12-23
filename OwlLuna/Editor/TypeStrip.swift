@@ -114,7 +114,7 @@ struct TypeStrip: View {
         .onChange(of: covers) { _ in  session.typeStripHeight = covers }
         .onDisappear { session.typeStripHeight = 0 }
         .onChange(of: card == nil) { closed in if closed { letGoSoon() } }
-        .onChange(of: stands) { if card == nil, let hold, stands >= hold.room - 0.5 { letGo(animated: false) } }
+        .onChange(of: stands) { _ in if card == nil, let hold, stands >= hold.room - 0.5 { letGo(animated: false) } }
     }
 
     /// Reads where the pane's foot, the keyboard and the home indicator's margin are.
@@ -204,7 +204,6 @@ struct TypeStrip: View {
     /// A point at a time, and on for as long as it is held.
     private func step(_ points: Int, _ title: LocalizedStringKey, symbol: String) -> some View {
         Button { session.stepTextSize(by: points) } label: { Label(title, systemImage: symbol) }
-            .buttonRepeatBehavior(.enabled)
             .accessibilityIdentifier("editor.type.size.\(symbol)")
     }
 
@@ -357,7 +356,7 @@ private struct WordStyle: ButtonStyle {
                         RoundedRectangle.thumb.fill(Color.well).padding(3)
                     }
                 }
-                .contentShape([.hoverEffect, .accessibility], shape)
+                .contentShape(.hoverEffect, shape)
                 .hoverEffect(.highlight)
                 .padding(.vertical, BarMetrics.inset)
                 .contentShape(Rectangle())
