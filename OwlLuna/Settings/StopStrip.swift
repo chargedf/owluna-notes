@@ -111,8 +111,8 @@ private struct StopTrack<Stop: Hashable>: View {
         // iOS 17 降级：用原生 DragGesture 替代 iOS 18 的 UIGestureRecognizerRepresentable。
         .gesture(dragGesture(travel: travel, x: x))
         .onTapGesture { choose(nearest(to: x(level), travel: travel)) }
-        // iOS 16：使用旧的 focusable(_:) 签名（无参调用会解析到 iOS 17 的新重载）。
-        .focusable(true)
+        // focusable 在 iOS 上为 iOS 17+：经 LegacySupport.wlFocusable() 条件调用。
+        .wlFocusable()
         .accessibilityElement()
         .accessibilityLabel(label)
         .accessibilityValue(value)

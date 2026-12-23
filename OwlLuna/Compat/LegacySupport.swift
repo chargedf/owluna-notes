@@ -106,6 +106,20 @@ func wlRequestRecordPermission() async -> Bool {
     }
 }
 
+// MARK: - 键盘焦点（focusable 在 iOS 上为 iOS 17+）
+
+extension View {
+    /// iOS 17+ 调用 `focusable(true)`；iOS 16 原样返回（无键盘焦点支持）。
+    @ViewBuilder
+    func wlFocusable() -> some View {
+        if #available(iOS 17.0, *) {
+            self.focusable(true)
+        } else {
+            self
+        }
+    }
+}
+
 // MARK: - 三次贝塞尔缓动（iOS 17 的 UnitCurve.bezier 的 iOS 16 等价实现）
 
 enum WLCubicBezier {
