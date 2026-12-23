@@ -83,59 +83,77 @@ private struct StopTrack<Stop: Hashable>: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let travel = max(proxy.size.width - StripKnob.width, 1), middle = proxy.size.height / 2
-            let x = { (stop: Stop) in StripKnob.width / 2 + travel * along(place(of: stop)) }
-            ZStack {
-                Color.clear
-                    .well(in: RoundedRectangle.thumb)
-                    .frame(height: 16)
-                ForEach(stops, id: \.self) { stop in
-                    Rectangle()
-                        .fill(Color.mustard)
-                        .overlay { if contrast == .increased { Rectangle().strokeBorder(plateEdge(contrast), lineWidth: 0.5) } }
-                        .frame(width: 3, height: 20)
-                        .position(x: x(stop), y: middle)
-                }
-                StripKnob()
-                    .position(x: slide?.x ?? x(level), y: middle)
-                    .animation(slide == nil && !reduceMotion ? Motion.quick : nil, value: level)
-            }
-            .contentShape(Rectangle())
-            // iOS 17 降级：用原生 DragGesture 替代 iOS 18 的 UIGestureRecognizerRepresentable。
-            .gesture(
-                DragGesture(minimumDistance: 6)
-                    .onChanged { value in
-                        let knob = x(level)
-                        if slide == nil {
-                            slide = (knob, abs(value.startLocation.x - knob) <= 22 ? value.startLocation.x - knob : 0)
-                        }
-                        guard let held = slide else { return }
-                        let moved = min(max(value.location.x - held.grip, StripKnob.width / 2), StripKnob.width / 2 + travel)
-                        slide = (moved, held.grip)
-                        choose(nearest(to: moved, travel: travel))
-                    }
-                    .onEnded { _ in
-                        withAnimation(reduceMotion ? nil : Motion.quick) { slide = nil }
-                    }
-            )
-            .onTapGesture { choose(nearest(to: x(level), travel: travel)) }
-            .focusable()
-            .accessibilityElement()
-            .accessibilityLabel(label)
-            .accessibilityValue(value)
-            .accessibilityAdjustableAction { direction in
-                switch direction {
-                case .increment: step(1)
-                case .decrement: step(-1)
-                @unknown default: break
-                }
-            }
-            // A tap from Voice Control or VoiceOver lands on the knob, which leaves the stop as it is.
-            .accessibilityActivationPoint(UnitPoint(x: x(level) / max(proxy.size.width, 1), y: 0.5))
-            .accessibilityIdentifier(identifier)
+            content(proxy)
         }
         .frame(height: 44)
         .environment(\.layoutDirection, .leftToRight)
+    }
+
+    /// 拆成独立函数并显式标注类型：iOS 16 部署目标下整个 body 一次性类型检查会超时。
+    private func content(_ proxy: GeometryProxy) -> some View {
+        let travel: CGFloat = max(proxy.size.width - StripKnob.width, 1)
+        let middle: CGFloat = proxy.size.height / 2
+        let x: (Stop) -> CGFloat = { stop in
+            StripKnob.width / 2 + travel * along(place(of: stop))
+        }
+        return ZStack {
+            Color.clear
+                .well(in: RoundedRectangle.thumb)
+                .frame(height: 16)
+            ForEach(stops, id: \.self) { stop in
+                mark(stop: stop, x: x(stop), middle: middle)
+            }
+            StripKnob()
+                .position(x: slide?.x ?? x(level), y: middle)
+                .animation(slide == nil && !reduceMotion ? Motion.quick : nil, value: level)
+        }
+        .contentShape(Rectangle())
+        // iOS 17 降级：用原生 DragGesture 替代 iOS 18 的 UIGestureRecognizerRepresentable。
+        .gesture(dragGesture(travel: travel, x: x))
+        .onTapGesture { choose(nearest(to: x(level), travel: travel)) }
+        .focusable()
+        .accessibilityElement()
+        .accessibilityLabel(label)
+        .accessibilityValue(value)
+        .accessibilityAdjustableAction { direction in adjust(direction) }
+        // A tap from Voice Control or VoiceOver lands on the knob, which leaves the stop as it is.
+        .accessibilityActivationPoint(UnitPoint(x: x(level) / max(proxy.size.width, 1), y: 0.5))
+        .accessibilityIdentifier(identifier)
+    }
+
+    private func mark(stop: Stop, x: CGFloat, middle: CGFloat) -> some View {
+        Rectangle()
+            .fill(Color.mustard)
+            .overlay { if contrast == .increased { Rectangle().strokeBorder(plateEdge(contrast), lineWidth: 0.5) } }
+            .frame(width: 3, height: 20)
+            .position(x: x, y: middle)
+    }
+
+    private func dragGesture(travel: CGFloat, x: @escaping (Stop) -> CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 6)
+            .onChanged { value in dragChanged(value, travel: travel, x: x) }
+            .onEnded { _ in
+                withAnimation(reduceMotion ? nil : Motion.quick) { slide = nil }
+            }
+    }
+
+    private func dragChanged(_ value: DragGesture.Value, travel: CGFloat, x: (Stop) -> CGFloat) {
+        let knob = x(level)
+        if slide == nil {
+            slide = (knob, abs(value.startLocation.x - knob) <= 22 ? value.startLocation.x - knob : 0)
+        }
+        guard let held = slide else { return }
+        let moved = min(max(value.location.x - held.grip, StripKnob.width / 2), StripKnob.width / 2 + travel)
+        slide = (moved, held.grip)
+        choose(nearest(to: moved, travel: travel))
+    }
+
+    private func adjust(_ direction: AccessibilityAdjustmentDirection) {
+        switch direction {
+        case .increment: step(1)
+        case .decrement: step(-1)
+        @unknown default: break
+        }
     }
 
     private func place(of stop: Stop) -> CGFloat {
